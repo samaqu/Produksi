@@ -102,7 +102,7 @@ export function ButtonLink({
   ...rest
 }: ButtonLinkProps) {
   return (
-    <Link
+    <Link prefetch={false}
       href={href}
       className={buttonClassName({ variant, size, full, className })}
       {...rest}

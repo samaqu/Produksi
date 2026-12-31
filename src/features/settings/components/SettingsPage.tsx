@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Button, ButtonLink, Field, Input, Select } from "@/components/ui/controls";
@@ -589,7 +588,6 @@ function CategoryForm({
 }
 
 export function SettingsPage({ data }: { data: SettingsData }) {
-  const router = useRouter();
   const [drawer, setDrawer] = useState<DrawerState>(null);
   const [confirm, setConfirm] = useState<ConfirmState | null>(null);
   const [confirmError, setConfirmError] = useState<string | null>(null);
@@ -610,7 +608,6 @@ export function SettingsPage({ data }: { data: SettingsData }) {
 
   const saved = () => {
     setDrawer(null);
-    router.refresh();
   };
 
   const requestDeleteSlot = (item: SettingsSlot) => {
@@ -686,7 +683,6 @@ export function SettingsPage({ data }: { data: SettingsData }) {
       if (!result) return;
       if (result.ok) {
         setConfirm(null);
-        router.refresh();
       } else {
         setConfirmError(result.error);
       }

@@ -130,7 +130,7 @@ export function SheetTable<T>({
             .join(" ");
 
           return href ? (
-            <Link
+            <Link prefetch={false}
               key={rowKey(row)}
               href={href}
               className={rowClass}
@@ -203,7 +203,7 @@ export function SheetTable<T>({
           );
 
           return href ? (
-            <Link
+            <Link prefetch={false}
               key={rowKey(row)}
               href={href}
               className={styles.card}

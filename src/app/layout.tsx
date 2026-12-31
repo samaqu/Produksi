@@ -22,7 +22,11 @@ export const metadata: Metadata = {
     template: "%s · SAMAQU Produksi",
   },
   description: "Dashboard produksi dan stok bahan SAMAQU",
+  robots: { index: false, follow: false },
 };
+
+/** Batas detik per request di Vercel, supaya database macet tidak menghabiskan kuota. */
+export const maxDuration = 30;
 
 export default function RootLayout({
   children,

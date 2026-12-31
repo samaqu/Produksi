@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/controls";
 import { Icon } from "@/components/ui/icons";
 import { Drawer } from "@/components/ui/Drawer";
@@ -104,7 +103,6 @@ function groupedStatic(plan: PlanDetail) {
 }
 
 export function SchedulePage({ data }: { data: ScheduleData }) {
-  const router = useRouter();
   const [tab, setTab] = useState<Tab>("all");
   const [inner, setInner] = useState<InnerTab>("potong");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -140,7 +138,6 @@ export function SchedulePage({ data }: { data: ScheduleData }) {
     const res = await action;
     setSaving((s) => ({ ...s, [key]: false }));
     if (!res.ok) setError(res.error ?? "Terjadi kesalahan.");
-    else router.refresh();
   }
 
   const toggleCheck = (
@@ -354,7 +351,6 @@ export function SchedulePage({ data }: { data: ScheduleData }) {
           setLocals={setLocals}
           tails={tailor}
           setTail={setTailor}
-          router={router}
         />
       ) : null}
 
@@ -383,7 +379,6 @@ function PlanDetailDrawer({
   setLocals,
   tails,
   setTail,
-  router,
 }: {
   plan: PlanDetail;
   onClose: () => void;
@@ -414,7 +409,6 @@ function PlanDetailDrawer({
   setLocals: Dispatch<SetStateAction<Record<string, Record<string, string>>>>;
   tails: Record<string, string>;
   setTail: Dispatch<SetStateAction<Record<string, string>>>;
-  router: ReturnType<typeof useRouter>;
 }) {
   const [printOpen, setPrintOpen] = useState(false);
   const [saveState, setSaveState] = useState<
@@ -475,7 +469,6 @@ function PlanDetailDrawer({
           delete copy[lineId];
           return copy;
         });
-        router.refresh();
       }
       if (saveMsgTimers.current[lineId]) clearTimeout(saveMsgTimers.current[lineId]);
       saveMsgTimers.current[lineId] = setTimeout(() => {

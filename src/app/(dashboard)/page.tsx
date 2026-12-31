@@ -159,7 +159,7 @@ export default async function BerandaPage() {
               <h2 className="h2" id="d1-a">Perlu perhatian</h2>
               <p className="sub">Diurutkan dari yang paling mendesak</p>
             </div>
-            <Link className="btn btn-g btn-sm" href="/material">Lihat semua material</Link>
+            <Link prefetch={false} className="btn btn-g btn-sm" href="/material">Lihat semua material</Link>
           </div>
           {attention.length === 0 ? (
             <div className="pad">
@@ -179,7 +179,7 @@ export default async function BerandaPage() {
                       <div className="sub">{attentionExplanation(m)}</div>
                     </div>
                     <StatusBadge status={m.status} />
-                    <Link
+                    <Link prefetch={false}
                       className={`btn btn-s btn-sm ${styles.attentionAction}`}
                       href={`/mutasi?drawer=masuk&materialId=${m.id}`}
                     >
@@ -200,7 +200,7 @@ export default async function BerandaPage() {
                       <StatusBadge status={m.status} />
                     </div>
                     <p className="sub">{attentionExplanation(m)}</p>
-                    <Link
+                    <Link prefetch={false}
                       className="btn btn-s btn-sm"
                       href={`/mutasi?drawer=masuk&materialId=${m.id}`}
                       style={{ alignSelf: "flex-start", marginTop: 4 }}
@@ -217,7 +217,7 @@ export default async function BerandaPage() {
         <section className="card" aria-labelledby="d1-b">
           <div className="row sp pad" style={{ paddingBottom: 14 }}>
             <h2 className="h2" id="d1-b">Mutasi terakhir</h2>
-            <Link className="btn btn-g btn-sm" href="/mutasi">Riwayat</Link>
+            <Link prefetch={false} className="btn btn-g btn-sm" href="/mutasi">Riwayat</Link>
           </div>
           {recentMovements.length === 0 ? (
             <div className="pad"><p className="sub">Belum ada mutasi</p></div>

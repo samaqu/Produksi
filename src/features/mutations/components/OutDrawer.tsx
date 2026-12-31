@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { StatusBadge } from "@/components/ui/badges";
 import { Button, Field, Input, Select, Textarea } from "@/components/ui/controls";
@@ -29,7 +28,6 @@ export function OutDrawer({
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [date, setDate] = useState(today());
@@ -159,7 +157,6 @@ export function OutDrawer({
         return;
       }
       onSaved();
-      router.refresh();
     });
   };
 

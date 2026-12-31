@@ -1,7 +1,6 @@
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/controls";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Note } from "@/components/ui/primitives";
@@ -79,7 +78,6 @@ function seriesAccessoryText(seriesItem: BomSeries): string {
 }
 
 export function BomPage({ data }: { data: BomData }) {
-  const router = useRouter();
   const [productId, setProductId] = useState(data.products[0]?.id ?? "");
   const [seriesOpen, setSeriesOpen] = useState(false);
   const [cellEdit, setCellEdit] = useState<{
@@ -118,7 +116,6 @@ export function BomPage({ data }: { data: BomData }) {
       (result: ActionResult) => {
         setPendingSeriesId(null);
         if (!result.ok) setPageError(result.error);
-        else router.refresh();
       },
     );
   };

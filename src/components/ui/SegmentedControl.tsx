@@ -63,7 +63,7 @@ export function SegmentedLinks({
       aria-label={ariaLabel}
     >
       {items.map((item) => (
-        <Link
+        <Link prefetch={false}
           key={item.value}
           href={item.href}
           className={current === item.value ? "on" : undefined}

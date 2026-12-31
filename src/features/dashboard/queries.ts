@@ -1,17 +1,17 @@
 import "server-only";
 
 import { getMaterialCatalog } from "@/features/materials/queries";
-import { getMutationData } from "@/features/mutations/queries";
+import { listMovements } from "@/features/mutations/queries";
 
 export async function getDashboardData() {
-  const [catalog, mutations] = await Promise.all([
+  const [catalog, recentMovements] = await Promise.all([
     getMaterialCatalog(),
-    getMutationData(),
+    listMovements(5),
   ]);
 
   return {
     catalog,
-    recentMovements: mutations.movements.slice(0, 5),
+    recentMovements,
   };
 }
 

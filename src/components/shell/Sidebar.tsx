@@ -84,7 +84,7 @@ export function Sidebar({ user }: { user: CurrentUser }) {
             {group.items.map((item) => {
               const active = isActive(pathname, item.href);
               return (
-                <Link
+                <Link prefetch={false}
                   key={item.href}
                   href={item.href}
                   className={active ? "on" : undefined}

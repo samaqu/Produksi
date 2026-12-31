@@ -75,11 +75,56 @@ function materialLabel(code: string | null, name: string | null): string {
   return code ?? name ?? "Tanpa kode";
 }
 
+export async function listMovements(limit: number): Promise<MovementView[]> {
+  const rows = await db
+    .select({
+      id: stockMovements.id,
+      occurredAt: stockMovements.occurredAt,
+      kind: stockMovements.kind,
+      qty: stockMovements.qty,
+      unit: stockMovements.unit,
+      note: stockMovements.note,
+      referenceType: stockMovements.referenceType,
+      colorName: colors.name,
+      materialCode: materials.code,
+      materialName: materials.name,
+      typeName: materialTypes.name,
+      userName: users.name,
+    })
+    .from(stockMovements)
+    .innerJoin(materials, eq(stockMovements.materialId, materials.id))
+    .innerJoin(materialTypes, eq(materials.materialTypeId, materialTypes.id))
+    .leftJoin(colors, eq(stockMovements.colorId, colors.id))
+    .leftJoin(users, eq(stockMovements.createdBy, users.id))
+    .where(
+      or(
+        isNull(stockMovements.referenceType),
+        notInArray(stockMovements.referenceType, ["seed", "opening"]),
+      ),
+    )
+    .orderBy(desc(stockMovements.occurredAt))
+    .limit(limit);
+  return rows.map((row) => ({
+    id: row.id,
+    occurredAt: row.occurredAt.toISOString(),
+    kind: row.kind,
+    qty: toNumber(row.qty),
+    unit: row.unit,
+    materialCode: row.materialCode,
+    materialName: row.materialName,
+    typeName: row.typeName,
+    colorName: row.colorName,
+    note: row.note,
+    referenceType: row.referenceType,
+    userName: row.userName,
+  }));
+}
+
 export async function getMutationData(): Promise<MutationData> {
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
   const [
-    movementRows,
+    movements,
     outCount,
     inCount,
     lastOpnameRows,
@@ -87,34 +132,7 @@ export async function getMutationData(): Promise<MutationData> {
     materialRows,
     conversionRows,
   ] = await Promise.all([
-    db
-      .select({
-        id: stockMovements.id,
-        occurredAt: stockMovements.occurredAt,
-        kind: stockMovements.kind,
-        qty: stockMovements.qty,
-        unit: stockMovements.unit,
-        note: stockMovements.note,
-        referenceType: stockMovements.referenceType,
-        colorName: colors.name,
-        materialCode: materials.code,
-        materialName: materials.name,
-        typeName: materialTypes.name,
-        userName: users.name,
-      })
-      .from(stockMovements)
-      .innerJoin(materials, eq(stockMovements.materialId, materials.id))
-      .innerJoin(materialTypes, eq(materials.materialTypeId, materialTypes.id))
-      .leftJoin(colors, eq(stockMovements.colorId, colors.id))
-      .leftJoin(users, eq(stockMovements.createdBy, users.id))
-      .where(
-        or(
-          isNull(stockMovements.referenceType),
-          notInArray(stockMovements.referenceType, ["seed", "opening"]),
-        ),
-      )
-      .orderBy(desc(stockMovements.occurredAt))
-      .limit(120),
+    listMovements(120),
     db
       .select({ total: count() })
       .from(stockMovements)
@@ -222,20 +240,7 @@ export async function getMutationData(): Promise<MutationData> {
   });
 
   return {
-    movements: movementRows.map((row) => ({
-      id: row.id,
-      occurredAt: row.occurredAt.toISOString(),
-      kind: row.kind,
-      qty: toNumber(row.qty),
-      unit: row.unit,
-      materialCode: row.materialCode,
-      materialName: row.materialName,
-      typeName: row.typeName,
-      colorName: row.colorName,
-      note: row.note,
-      referenceType: row.referenceType,
-      userName: row.userName,
-    })),
+    movements,
     summary: {
       outLast7: Number(outCount[0]?.total ?? 0),
       inLast7: Number(inCount[0]?.total ?? 0),

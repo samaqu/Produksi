@@ -50,7 +50,7 @@ export function MobileTabBar() {
       {tabs.map((tab) => {
         const active = isActive(pathname, tab);
         return (
-          <Link
+          <Link prefetch={false}
             key={tab.href}
             href={tab.href}
             className={active ? "on" : undefined}

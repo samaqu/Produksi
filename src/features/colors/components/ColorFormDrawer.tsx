@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button, Field, Input, Select } from "@/components/ui/controls";
 import { Drawer } from "@/components/ui/Drawer";
@@ -48,7 +47,6 @@ export function ColorFormDrawer({
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState(color?.name ?? "");
@@ -140,7 +138,6 @@ export function ColorFormDrawer({
       }
 
       onSaved();
-      router.refresh();
     });
   };
 

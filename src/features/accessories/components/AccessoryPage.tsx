@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button, Field, Input, Select } from "@/components/ui/controls";
 import { Icon } from "@/components/ui/icons";
 import { Drawer } from "@/components/ui/Drawer";
@@ -20,7 +19,6 @@ function today(): string {
 }
 
 export function AccessoryPage({ data }: { data: AccessoriesData }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -93,7 +91,6 @@ export function AccessoryPage({ data }: { data: AccessoriesData }) {
       return;
     }
     setOpen(false);
-    router.refresh();
   };
 
   const history = data.history;
