@@ -129,7 +129,7 @@ export function CutSheet({ plan, yards, canEdit }: { plan: PlanDetail; yards: Re
       </div>
       {error ? <Note tone="danger">{error}</Note> : null}
       {plan.plan.status === "draft" || plan.plan.status === "reserved" ? (
-        <Note tone="info">Centang potong aktif setelah PO dimulai. Klik Proses PO untuk menyetujui dan memulai.</Note>
+        <Note tone="info">Centang potong aktif setelah PO dimulai. Klik Proses PO untuk menyetujui dan memulai. Kain berkurang otomatis saat dicentang.</Note>
       ) : null}
       <div className={`${styles.book} ${own.book}`} data-metric="mix">
         <div className={`${styles.grid} ${own.grid}`} tabIndex={0} role="region" aria-label={`Jadwal ${plan.plan.poNumber}`}>

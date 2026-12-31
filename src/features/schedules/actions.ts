@@ -20,6 +20,7 @@ import {
   unitConversions,
 } from "@/db/schema";
 import { denyUnlessInput, requireUser } from "@/features/auth/session";
+import { syncCutFabric } from "@/features/fabric/cutting";
 import {
   appendFinishedGoodsMovement,
   recordProductionOut,
@@ -45,6 +46,7 @@ function revalidateSchedules() {
   revalidatePath("/finishing");
   revalidatePath("/stok");
   revalidatePath("/stok-size");
+  revalidatePath("/kain");
   revalidatePath("/mutasi");
   revalidatePath("/material");
   revalidatePath("/warna");
@@ -372,19 +374,38 @@ export async function saveLineCheckbox(input: unknown): Promise<ActionResult> {
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Isian tidak valid" };
   }
-  const data = parsed.data;
+  const { planId, lineId, field, value } = parsed.data;
+  const line = and(eq(productionPlanLines.id, lineId), eq(productionPlanLines.planId, planId));
+  const actorId = (await requireUser()).id;
   try {
-    await db
-      .update(productionPlanLines)
-      .set(data.field === "cutDone" ? { cutDone: data.value, cutAt: data.value ? new Date() : null } : { [data.field]: data.value })
-      .where(
-        and(
-          eq(productionPlanLines.id, data.lineId),
-          eq(productionPlanLines.planId, data.planId),
-        ),
-      );
-    revalidateSchedules();
-    return { ok: true };
+    const result = await db.transaction(async (tx): Promise<ActionResult> => {
+      if (field !== "cutDone") {
+        await tx.update(productionPlanLines).set({ [field]: value }).where(line);
+        return { ok: true };
+      }
+
+      const [plan] = await tx
+        .select({ status: productionPlans.status })
+        .from(productionPlans)
+        .where(eq(productionPlans.id, planId))
+        .for("update");
+      if (plan?.status !== "running") return { ok: false, error: "PO ini belum dimulai atau sudah selesai." };
+      if (!value) {
+        const [received] = await tx.select({ id: planResults.id }).from(planResults).where(eq(planResults.planLineId, lineId)).limit(1);
+        if (received) return { ok: false, error: "Baju ini sudah turun ke rak, jadi centang potongnya tidak bisa dibatalkan." };
+      }
+
+      const [saved] = await tx
+        .update(productionPlanLines)
+        .set({ cutDone: value, cutAt: value ? new Date() : null })
+        .where(line)
+        .returning({ colorId: productionPlanLines.colorId });
+      if (!saved) return { ok: false, error: "Baris jadwal tidak ditemukan." };
+      await syncCutFabric(tx, { planId, colorId: saved.colorId, actorId });
+      return { ok: true };
+    });
+    if (result.ok) revalidateSchedules();
+    return result;
   } catch {
     return { ok: false, error: "Gagal menyimpan lembar potong." };
   }

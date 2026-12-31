@@ -30,6 +30,8 @@ export const productionPlans = pgTable(
     poNumber: text("po_number").notNull().unique(),
     planDate: date("plan_date", { mode: "string" }).notNull(),
     note: text("note"),
+    /** False untuk PO yang kainnya sudah dihitung setelah dipotong, supaya tidak terpotong dua kali. */
+    cutsFabric: boolean("cuts_fabric").notNull().default(true),
     status: text("status").$type<PlanStatus>().notNull().default("draft"),
     createdBy: uuid("created_by").references(() => users.id, {
       onDelete: "restrict",

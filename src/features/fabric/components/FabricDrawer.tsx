@@ -49,6 +49,9 @@ export function FabricDrawer({
     >
       <form id="fabric-form" onSubmit={submit} className="col" style={{ gap: 16 }}>
         {error ? <Note tone="danger">{error}</Note> : null}
+        {kind === "out" ? (
+          <Note tone="info">Kain untuk PO berkurang sendiri saat Sudah potong dicentang di Jadwal Cetak. Di sini hanya untuk pemakaian lain.</Note>
+        ) : null}
         <Field label="Tanggal" htmlFor="fabric-date">
           <Input
             id="fabric-date"

@@ -13,6 +13,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { colors, materials, users } from "./master";
 import { series } from "./bom";
+import { productionPlans } from "./production";
 
 export type StockMovementKind =
   | "purchase_in"
@@ -114,11 +115,16 @@ export const fabricMovements = pgTable(
     rolls: integer("rolls").notNull().default(0),
     kind: text("kind").$type<"opening" | "in" | "out">().notNull(),
     note: text("note"),
+    /** Terisi untuk kain yang dipotong otomatis: satu baris per PO per warna. */
+    planId: uuid("plan_id").references(() => productionPlans.id, { onDelete: "restrict" }),
     occurredAt: date("occurred_at", { mode: "string" }).notNull(),
     createdBy: uuid("created_by").references(() => users.id, { onDelete: "restrict" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [check("fabric_movements_kind_check", sql`${table.kind} in ('opening','in','out')`)],
+  (table) => [
+    unique("fabric_movements_plan_color_unique").on(table.planId, table.colorId),
+    check("fabric_movements_kind_check", sql`${table.kind} in ('opening','in','out')`),
+  ],
 );
 
 /** Rincian isi tiap roll seperti tertulis di kertasnya. Sisa kain tetap dihitung dari fabric_movements. */
