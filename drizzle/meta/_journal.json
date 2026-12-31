@@ -36,6 +36,13 @@
       "when": 1798716584949,
       "tag": "0005_fabric",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798717384608,
+      "tag": "0006_finishing_note",
+      "breakpoints": true
     }
   ]
 }

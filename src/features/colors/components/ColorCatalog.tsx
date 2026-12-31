@@ -35,6 +35,7 @@ const summaryToStatus = {
   menipis: "menipis",
   cadangan: "cadangan",
   habis: "habis",
+  tanpa_data: "tanpa_data",
   belum: "kosong",
 } as const;
 

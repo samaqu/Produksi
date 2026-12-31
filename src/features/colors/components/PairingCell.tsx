@@ -35,7 +35,7 @@ export function PairingCell({
       );
     }
 
-    if (pairing.status === "aman") {
+    if (pairing.status === "aman" || pairing.status === "tanpa_data") {
       return (
         <span className="code" title={`${pairing.slotName} ${codeOf(pairing)}`}>
           {codeOf(pairing)}
@@ -76,7 +76,7 @@ export function PairingCell({
   const statusClass =
     pairing.status === "aman"
       ? styles.pairingOk
-      : pairing.status === "kosong"
+      : pairing.status === "kosong" || pairing.status === "tanpa_data"
         ? styles.pairingEmpty
         : pairing.status === "habis"
           ? styles.pairingNo
@@ -100,7 +100,9 @@ export function PairingCell({
         <span className={`code ${styles.pairingCode}`}>{codeOf(pairing)}</span>
       )}
 
-      {pairing.status === "kosong" ? null : (
+      {pairing.status === "tanpa_data" ? (
+        <span className={styles.pairingStatus}>Belum didata</span>
+      ) : pairing.status === "kosong" ? null : (
         <span className={styles.pairingStatus}>
           <Icon
             name={

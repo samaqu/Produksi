@@ -102,6 +102,8 @@ export default async function BerandaPage() {
   const cadangan = allMaterials.filter((m) => m.status === "cadangan").length;
   const habis = allMaterials.filter((m) => m.status === "habis").length;
 
+  const uncounted = allMaterials.filter((m) => m.status === "tanpa_data").length;
+
   const attention = allMaterials
     .filter((m) => m.status === "habis" || m.status === "cadangan" || m.status === "menipis")
     .sort((a, b) => statusUrgency(a.status) - statusUrgency(b.status));
@@ -122,7 +124,7 @@ export default async function BerandaPage() {
         <StatCard
           label="Total material"
           value={catalog.total}
-          sub={`kode di ${typesWithMaterials} jenis material`}
+          sub={uncounted > 0 ? `kode, ${uncounted} stoknya belum didata` : `kode di ${typesWithMaterials} jenis material`}
         />
         <StatCard
           label="Aman"
@@ -268,6 +270,7 @@ export default async function BerandaPage() {
             if (me) parts.push(`${me} menipis`);
             if (ca) parts.push(`${ca} pakai cadangan`);
             if (ha) parts.push(`${ha} habis`);
+            if (total > a + warn + ha) parts.push(`${total - a - warn - ha} belum didata`);
             return (
               <div className={`li ${styles.typeRow}`} style={idx === 0 ? { borderTop: 0 } : undefined} key={type.id}>
                 <div className={styles.typeName}>{type.name}</div>
@@ -299,6 +302,7 @@ export default async function BerandaPage() {
             if (me) parts.push(`${me} menipis`);
             if (ca) parts.push(`${ca} pakai cadangan`);
             if (ha) parts.push(`${ha} habis`);
+            if (total > a + warn + ha) parts.push(`${total - a - warn - ha} belum didata`);
             return (
               <div key={type.id}>
                 {idx > 0 ? <hr className="hr" style={{ marginBottom: 14 }} /> : null}

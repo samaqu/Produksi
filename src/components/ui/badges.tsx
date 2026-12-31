@@ -1,6 +1,6 @@
 import { Icon, type IconName } from "./icons";
 
-export type StockStatus = "aman" | "menipis" | "cadangan" | "habis" | "kosong";
+import type { StockStatus } from "@/features/stock/status";
 
 const stockConfig: Record<
   StockStatus,
@@ -14,6 +14,7 @@ const stockConfig: Record<
     icon: "alert-triangle",
   },
   habis: { label: "Habis", className: "b b-no", icon: "octagon-x" },
+  tanpa_data: { label: "Belum didata", className: "b b-nt", icon: null },
   kosong: { label: "Belum diisi", className: "b b-nt", icon: null },
 };
 

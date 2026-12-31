@@ -25,6 +25,7 @@ const groups: NavGroup[] = [
     label: "Produksi",
     items: [
       { href: "/jadwal", label: "Jadwal Produksi", icon: "calendar" },
+      { href: "/finishing", label: "Cek Finishing", icon: "check-circle" },
       { href: "/aksesoris", label: "Pasang Aksesoris", icon: "ring" },
       { href: "/bahan", label: "Bahan per Pcs", icon: "flask" },
     ],

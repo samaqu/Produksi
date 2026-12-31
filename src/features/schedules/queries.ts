@@ -151,7 +151,8 @@ export async function getScheduleData(): Promise<ScheduleData> {
       .innerJoin(products, eq(productionPlanLines.productId, products.id))
       .innerJoin(series, eq(productionPlanLines.seriesId, series.id))
       .innerJoin(colors, eq(productionPlanLines.colorId, colors.id))
-      .innerJoin(fabricTypes, eq(colors.fabricTypeId, fabricTypes.id)),
+      .innerJoin(fabricTypes, eq(colors.fabricTypeId, fabricTypes.id))
+      .orderBy(asc(productionPlanLines.sortOrder)),
     db
       .select({
         planId: planMaterialRequirements.planId,

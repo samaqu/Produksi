@@ -34,6 +34,11 @@ function pairingDescription(pairing: ColorPairingView): string {
     return `Utama ${materialLabel(primary.code, primary.name)} · ${stock}, di bawah minimum ${formatQty(primary.min)} ${primary.unit}`;
   }
 
+  if (pairing.status === "tanpa_data") {
+    const backup = pairing.backup ? `, cadangan ${materialLabel(pairing.backup.code, pairing.backup.name)}` : "";
+    return `Utama ${materialLabel(primary.code, primary.name)}${backup}, stok belum didata`;
+  }
+
   if (pairing.status === "habis") {
     return `Utama ${materialLabel(primary.code, primary.name)} · ${stock}${
       pairing.backup ? " · cadangan juga habis" : " · tanpa cadangan"

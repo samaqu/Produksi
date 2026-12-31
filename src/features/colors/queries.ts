@@ -12,6 +12,7 @@ import {
   materials,
   pairingSlots,
   products,
+  stockMovements,
 } from "@/db/schema";
 import {
   getStockStatus,
@@ -76,6 +77,7 @@ export async function getColorCatalog(): Promise<ColorCatalogData> {
     materialRows,
     stockRows,
     pairingRows,
+    countedRows,
   ] = await Promise.all([
     db
       .select({
@@ -150,8 +152,10 @@ export async function getColorCatalog(): Promise<ColorCatalogData> {
       primaryId: colorPairings.primaryMaterialId,
       backupId: colorPairings.backupMaterialId,
     }).from(colorPairings),
+    db.selectDistinct({ id: stockMovements.materialId }).from(stockMovements),
   ]);
 
+  const counted = new Set(countedRows.map((row) => row.id));
   const stockByMaterial = new Map(
     stockRows.map((row) => [row.materialId, toNumber(row.qty)]),
   );
@@ -211,6 +215,7 @@ export async function getColorCatalog(): Promise<ColorCatalogData> {
         backup,
         status: getStockStatus({
           hasPrimary: Boolean(primary),
+          counted: Boolean(primary && counted.has(primary.id)),
           stock: primary?.stock ?? 0,
           min: primary?.min ?? 0,
           hasBackup: Boolean(backup),

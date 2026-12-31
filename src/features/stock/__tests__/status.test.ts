@@ -12,6 +12,12 @@ describe("getStockStatus", () => {
     ).toBe("kosong");
   });
 
+  it("material yang belum pernah dicatat bukan habis", () => {
+    expect(getStockStatus({ hasPrimary: true, stock: 0, min: 0, counted: false })).toBe("tanpa_data");
+    expect(getStockStatus({ hasPrimary: true, stock: 0, min: 0, counted: true })).toBe("habis");
+    expect(summarizeColorStatus(["aman", "tanpa_data"])).toBe("tanpa_data");
+  });
+
   it("aman saat stok sama dengan minimum", () => {
     expect(
       getStockStatus({ hasPrimary: true, stock: 6, min: 6 }),

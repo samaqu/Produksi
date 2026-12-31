@@ -19,7 +19,7 @@ const tabs: Tab[] = [
     href: "/jadwal",
     label: "Produksi",
     icon: "calendar",
-    match: ["/jadwal", "/aksesoris", "/bahan"],
+    match: ["/jadwal", "/finishing", "/aksesoris", "/bahan"],
   },
   {
     href: "/pengeluaran",

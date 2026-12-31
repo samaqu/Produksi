@@ -145,6 +145,8 @@ export const planResults = pgTable(
     defectQty: integer("defect_qty").notNull().default(0),
     defectReason: text("defect_reason"),
     defectAction: text("defect_action").$type<DefectAction>(),
+    /** Alasan turun sebagian dari Cek Finishing. */
+    note: text("note"),
     createdBy: uuid("created_by").references(() => users.id, {
       onDelete: "restrict",
     }),

@@ -15,6 +15,7 @@ import {
   products,
   series,
   seriesAccessories,
+  stockMovements,
 } from "@/db/schema";
 import { getStockStatus, type StockStatus } from "@/features/stock/status";
 import { formatQty, toNumber } from "@/lib/format";
@@ -133,6 +134,7 @@ export async function getMaterialCatalog(): Promise<MaterialCatalogData> {
     bomUseRows,
     sizeUseRows,
     accessoryRows,
+    countedRows,
   ] = await Promise.all([
     db
       .select({
@@ -215,8 +217,10 @@ export async function getMaterialCatalog(): Promise<MaterialCatalogData> {
       })
       .from(seriesAccessories)
       .innerJoin(series, eq(seriesAccessories.seriesId, series.id)),
+    db.selectDistinct({ id: stockMovements.materialId }).from(stockMovements),
   ]);
 
+  const counted = new Set(countedRows.map((row) => row.id));
   const stockByMaterial = new Map(
     stockRows.map((row) => [row.materialId, toNumber(row.qty)]),
   );
@@ -433,6 +437,7 @@ export async function getMaterialCatalog(): Promise<MaterialCatalogData> {
 
     const status = getStockStatus({
       hasPrimary: true,
+      counted: counted.has(row.id),
       stock: base.stock,
       min: base.min,
       hasBackup: Boolean(backup),
@@ -451,6 +456,9 @@ export async function getMaterialCatalog(): Promise<MaterialCatalogData> {
       detailNote = `Sisa ${formatQty(base.stock)} ${base.unit}, di bawah batas minimum ${formatQty(
         base.min,
       )} ${base.unit}. Segera beli lagi sebelum habis.`;
+    } else if (status === "tanpa_data") {
+      note = "Stok belum didata";
+      detailNote = "Stok kode ini belum pernah dicatat. Hitung isinya lalu catat lewat Mutasi Stok.";
     } else if (status === "habis") {
       note = "Tidak ada pengganti";
       detailNote =

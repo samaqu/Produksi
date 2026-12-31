@@ -42,6 +42,9 @@ type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 function revalidateSchedules() {
   revalidatePath("/jadwal");
+  revalidatePath("/finishing");
+  revalidatePath("/stok");
+  revalidatePath("/stok-size");
   revalidatePath("/mutasi");
   revalidatePath("/material");
   revalidatePath("/warna");
@@ -294,7 +297,11 @@ export async function advancePlan(input: unknown): Promise<ActionResult> {
           })
           .from(planResults);
         const resultMap: Record<string, { passQty: number; defectQty: number }> = {};
-        for (const r of results) resultMap[r.planLineId] = r;
+        for (const r of results) {
+          const total = (resultMap[r.planLineId] ??= { passQty: 0, defectQty: 0 });
+          total.passQty += r.passQty;
+          total.defectQty += r.defectQty;
+        }
         if (!isPlanComplete(lines, resultMap)) {
           throw new Error(
             "Belum bisa ditandai selesai. Masih ada baris yang belum terima hasil lengkap.",
