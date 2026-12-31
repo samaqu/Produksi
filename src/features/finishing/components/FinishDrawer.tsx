@@ -8,6 +8,12 @@ import { finishBatch } from "../actions";
 import type { FinishingGroup } from "../queries";
 import styles from "./finishing.module.css";
 
+const CHECKS = [
+  ["turun", "Sudah dihitung ulang dan turun"],
+  ["rak", "Sudah masuk rak"],
+  ["sistem", "Sudah diinput ke sistem office"],
+] as const;
+
 export function FinishDrawer({ group, onClose }: { group: FinishingGroup; onClose: () => void }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +34,7 @@ export function FinishDrawer({ group, onClose }: { group: FinishingGroup; onClos
         size: group.size,
         items: lines.map((line) => ({ lineId: line.id, qty: qty[line.id] || 0 })),
         note: form.get("note") ?? undefined,
-        checked: form.get("checked") === "on",
+        checked: CHECKS.every(([name]) => form.get(name) === "on"),
       });
       if (result.ok) onClose();
       else setError(result.error);
@@ -45,7 +51,7 @@ export function FinishDrawer({ group, onClose }: { group: FinishingGroup; onClos
         <>
           <Button onClick={onClose} disabled={pending}>Batal</Button>
           <Button type="submit" form="finish-form" variant="primary" disabled={pending}>
-            {pending ? "Menyimpan…" : "Masukkan ke rak"}
+            {pending ? "Menyimpan…" : "Simpan"}
           </Button>
         </>
       }
@@ -81,10 +87,14 @@ export function FinishDrawer({ group, onClose }: { group: FinishingGroup; onClos
             <Textarea id="finish-note" name="note" rows={3} maxLength={300} required />
           </Field>
         ) : null}
-        <label className={styles.confirm}>
-          <input type="checkbox" name="checked" required />
-          <span>Sudah dihitung ulang, masuk rak, dan diinput ke office.</span>
-        </label>
+        <fieldset className={styles.checks}>
+          {CHECKS.map(([name, label]) => (
+            <label key={name} className={styles.confirm}>
+              <input type="checkbox" name={name} required />
+              <span>{label}</span>
+            </label>
+          ))}
+        </fieldset>
       </form>
     </Drawer>
   );

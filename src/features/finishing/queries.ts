@@ -14,7 +14,15 @@ import {
   users,
 } from "@/db/schema";
 
-export type FinishingLine = { id: string; product: string; series: string; qty: number; passed: number; left: number };
+export type FinishingLine = {
+  id: string;
+  product: string;
+  series: string;
+  qty: number;
+  left: number;
+  /** Catatan terakhir: kapan, siapa, dan alasannya kalau turun sebagian. */
+  last: { at: string; by: string | null; note: string | null } | null;
+};
 export type FinishingGroup = {
   key: string;
   planId: string;
@@ -24,8 +32,6 @@ export type FinishingGroup = {
   hex: string;
   size: string;
   lines: FinishingLine[];
-  /** Catatan terakhir: kapan, siapa, dan alasannya kalau turun sebagian. */
-  last: { at: string; by: string | null; note: string | null } | null;
 };
 export type FinishingPlan = { id: string; poNumber: string; groups: FinishingGroup[] };
 
@@ -88,25 +94,22 @@ export async function getFinishingData(): Promise<FinishingPlan[]> {
     let group = groups.get(key);
     if (!group) {
       const { planId, colorId, colorName, fabricCode, hex, size } = row;
-      group = { key, planId, colorId, colorName, fabricCode, hex, size, lines: [], last: null };
+      group = { key, planId, colorId, colorName, fabricCode, hex, size, lines: [] };
       groups.set(key, group);
       plan.groups.push(group);
     }
     const results = resultRows.filter((result) => result.lineId === row.id);
     const passed = results.reduce((sum, result) => sum + result.passQty, 0);
     const defect = results.reduce((sum, result) => sum + result.defectQty, 0);
+    const latest = results.at(-1);
     group.lines.push({
       id: row.id,
       product: row.product,
       series: row.series,
       qty: row.qty,
-      passed,
       left: Math.max(0, row.qty - passed - defect),
+      last: latest ? { at: latest.at.toISOString(), by: latest.by, note: latest.note } : null,
     });
-    const latest = results.at(-1);
-    if (latest && (!group.last || latest.at.toISOString() > group.last.at)) {
-      group.last = { at: latest.at.toISOString(), by: latest.by, note: latest.note };
-    }
   }
   return [...plans.values()];
 }

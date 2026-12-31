@@ -5,34 +5,24 @@ import { Button, ButtonLink } from "@/components/ui/controls";
 import { Icon } from "@/components/ui/icons";
 import { Drawer } from "@/components/ui/Drawer";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { EmptyState, Note, Swatch } from "@/components/ui/primitives";
-import { Tabs } from "@/components/ui/Tabs";
-import { PlanStatusBadge } from "@/components/ui/badges";
+import { Card, EmptyState, Note, Swatch } from "@/components/ui/primitives";
 import { formatQty, formatDateId } from "@/lib/format";
-import {
-  advancePlan,
-  receivePlanResult,
-  saveLineCheckbox,
-  saveTailor,
-} from "../actions";
-import type { PlanDetail, PlanListItem, ScheduleData } from "../queries";
+import { advancePlan, receivePlanResult } from "../actions";
+import type { PlanStatus } from "@/db/schema";
+import own from "@/features/sheets/components/plan.module.css";
+import { CutSheet, fabricNeeds } from "./CutSheet";
+import type { PlanDetail, ScheduleData } from "../queries";
 import styles from "./schedule.module.css";
 
-const statusTabs = [
-  { value: "all", label: "Semua" },
-  { value: "draft", label: "Draft" },
-  { value: "reserved", label: "Dicadangkan" },
-  { value: "running", label: "Berjalan" },
-  { value: "done", label: "Selesai" },
-  { value: "cancelled", label: "Batal" },
-] as const;
+const STATUS: Record<PlanStatus, { label: string; tone: string }> = {
+  draft: { label: "Draft", tone: "b b-nt" },
+  reserved: { label: "Dicadangkan", tone: "b b-jd" },
+  running: { label: "Berjalan", tone: "b b-run" },
+  done: { label: "Selesai", tone: "b b-ok" },
+  cancelled: { label: "Batal", tone: "b b-nt" },
+};
 
-type Tab = (typeof statusTabs)[number]["value"];
-type InnerTab = "potong" | "bahan" | "hasil";
-
-function statusLabel(value: string): string {
-  return statusTabs.find((t) => t.value === value)?.label ?? value;
-}
+type InnerTab = "bahan" | "hasil";
 
 function PrintPreview({
   plan,
@@ -42,6 +32,7 @@ function PrintPreview({
   onClose: () => void;
 }) {
   const groups = groupedStatic(plan);
+  const needs = fabricNeeds(plan.lines);
   return (
     <div className={styles.printOverlay} role="dialog" aria-modal="true" aria-label="Pratinjau lembar potong">
       <div className={styles.printBar}>
@@ -71,7 +62,7 @@ function PrintPreview({
               <span>{lines.reduce((n, l) => n + l.qty, 0)} pcs</span>
             </div>
             <div className={`${styles.paperRow} ${styles.paperRowHead}`}>
-              <span>Warna (kain)</span><span>Series</span><span className={styles.right}>Jumlah</span><span className={styles.center}>Potong</span><span>Penjahit</span><span className={styles.center}>Selesai</span>
+              <span>Warna (kain)</span><span>Series</span><span className={styles.right}>Jumlah</span><span className={styles.center}>Potong</span><span className={styles.center}>Dibayar jahit</span><span>Penjahit</span>
             </div>
             {lines.map((l) => (
               <div className={styles.paperRow} key={l.id}>
@@ -79,13 +70,26 @@ function PrintPreview({
                 <span>{l.seriesName ?? "Tanpa series"}</span>
                 <span className={styles.right}>{l.qty}</span>
                 <span className={styles.center}><i className={styles.box} /></span>
-                <span>{l.tailorName ?? ""}</span>
                 <span className={styles.center}><i className={styles.box} /></span>
+                <span>{l.tailorName ?? ""}</span>
               </div>
             ))}
           </section>
         ))}
         <div className={styles.paperTotal}><span>TOTAL</span><b>{plan.lines.reduce((n, l) => n + l.qty, 0)} pcs</b></div>
+        <section className={styles.paperGroup}>
+          <div className={styles.paperGroupHead}>
+            <span>TOTAL KAIN PER WARNA</span>
+            <span>{formatQty(Math.round(needs.reduce((n, row) => n + row.need, 0)))} yard</span>
+          </div>
+          {needs.map((row) => (
+            <div className={styles.paperFabric} key={row.colorId}>
+              <span>{row.name} ({row.code})</span>
+              <span>{row.qty} pcs</span>
+              <span>{formatQty(Math.round(row.need))} yard</span>
+            </div>
+          ))}
+        </section>
         <div className={styles.paperSign}><div>Dibuat oleh</div><div>Diterima bagian potong</div><div>Diperiksa</div></div>
       </article>
     </div>
@@ -102,75 +106,24 @@ function groupedStatic(plan: PlanDetail) {
   return Array.from(map.entries());
 }
 
-export function SchedulePage({ data }: { data: ScheduleData }) {
-  const [tab, setTab] = useState<Tab>("all");
-  const [inner, setInner] = useState<InnerTab>("potong");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [saving, setSaving] = useState<Record<string, boolean>>({});
+export function SchedulePage({
+  data,
+  yards,
+  canEdit,
+}: {
+  data: ScheduleData;
+  /** Sisa kain per warna. */
+  yards: Record<string, number>;
+  canEdit: boolean;
+}) {
+  // PO yang sedang dikerjakan dibuka duluan.
+  const [selectedId, setSelectedId] = useState(() => (data.plans.find((item) => item.plan.status === "running") ?? data.plans[0])?.plan.id);
+  const [open, setOpen] = useState<"proses" | "cetak" | null>(null);
+  const [inner, setInner] = useState<InnerTab>("bahan");
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [locals, setLocals] = useState<Record<string, Record<string, string>>>({});
-  const [tailor, setTailor] = useState<Record<string, string>>({});
-
-  const selected = data.plans.find((p) => p.plan.id === selectedId) ?? null;
-
-  const filtered = useMemo(
-    () =>
-      tab === "all"
-        ? data.lists
-        : data.lists.filter((l) => l.plan.status === tab),
-    [data.lists, tab],
-  );
-
-  const tabItems = statusTabs.map((t) => ({
-    value: t.value,
-    label: t.label,
-    count:
-      t.value === "all"
-        ? data.lists.length
-        : data.lists.filter((l) => l.plan.status === t.value).length,
-  }));
-
-  const template = "100px 104px minmax(0,1fr) 118px 76px 140px 150px 128px 32px";
-
-  async function run(action: Promise<{ ok: boolean; error?: string }>, key: string) {
-    setSaving((s) => ({ ...s, [key]: true }));
-    setError(null);
-    const res = await action;
-    setSaving((s) => ({ ...s, [key]: false }));
-    if (!res.ok) setError(res.error ?? "Terjadi kesalahan.");
-  }
-
-  const toggleCheck = (
-    plan: PlanDetail,
-    lineId: string,
-    field: "cutDone" | "lineDone" | "sewingPaid",
-    value: boolean,
-  ) => {
-    void run(
-      saveLineCheckbox({ planId: plan.plan.id, lineId, field, value }),
-      `${plan.plan.id}-${lineId}-${field}`,
-    );
-  };
-
-  const setTailorValue = (plan: PlanDetail, lineId: string, name: string) => {
-    void run(saveTailor({ planId: plan.plan.id, lineId, tailorName: name }), `${lineId}-tailor`);
-  };
-
-  const close = () => {
-    setSelectedId(null);
-    setInner("potong");
-  };
-
-  const groupedBySize = (plan: PlanDetail) => {
-    const map = new Map<string, typeof plan.lines>();
-    for (const line of plan.lines) {
-      const key = line.size;
-      const list = map.get(key) ?? [];
-      list.push(line);
-      map.set(key, list);
-    }
-    return Array.from(map.entries());
-  };
+  const selected = data.plans.find((item) => item.plan.id === selectedId);
 
   const resultsByLine = useMemo(() => {
     const map = new Map<string, { pass: number; defect: number }>();
@@ -185,175 +138,63 @@ export function SchedulePage({ data }: { data: ScheduleData }) {
     return map;
   }, [data.plans]);
 
-  const statusTones: Record<string, string> = {
-    draft: "b b-nt",
-    reserved: "b b-jd",
-    running: "b b-run",
-    done: "b b-ok",
-    cancelled: "b b-nt",
+  const advance = async (planId: string, to: string) => {
+    setSaving(true);
+    setError(null);
+    const result = await advancePlan({ planId, to });
+    setSaving(false);
+    if (!result.ok) setError(result.error);
   };
 
   return (
     <>
       <PageHeader
         title="Jadwal Cetak"
-        subtitle="Satu jadwal = satu PO. Klik PO untuk lihat lembar potong per size dan kebutuhan bahannya."
+        subtitle="Lembar potong per size, dari Input Jadwal."
         actions={
-          <ButtonLink variant="primary" icon="plus" href="/input-jadwal?po=baru">
-            Buat jadwal
-          </ButtonLink>
+          <>
+            {canEdit ? <ButtonLink icon="plus" href="/input-jadwal?po=baru">PO baru</ButtonLink> : null}
+            {selected ? <Button icon="printer" onClick={() => setOpen("cetak")}>Cetak</Button> : null}
+            {selected ? <Button variant="primary" onClick={() => setOpen("proses")}>Proses PO</Button> : null}
+          </>
         }
       />
-
-      <div className={`${styles.sheet} ${styles.gridList}`}>
-        <Tabs
-          items={tabItems}
-          value={tab}
-          onChange={(v) => setTab(v as Tab)}
-          ariaLabel="Status jadwal"
-        />
-        <div className={styles.gridHead} style={{ gridTemplateColumns: template }}>
-          <span>No. PO</span>
-          <span>Tanggal</span>
-          <span>Produk</span>
-          <span>Varian</span>
-          <span className={styles.right}>Total</span>
-          <span>Sudah dipotong</span>
-          <span>Bahan</span>
-          <span>Status</span>
-          <span />
-        </div>
-        {filtered.length === 0 ? (
-          <div className={styles.empty}>
-            <b>Belum ada jadwal</b>
-            <span className="sub" style={{ display: "block" }}>
-              Buat jadwal untuk mulai memesan produksi.
-            </span>
-          </div>
-        ) : (
-          filtered.map((item) => {
-            const isActive = item.plan.status === "draft" || item.plan.status === "reserved";
-            return (
-              <button
-                key={item.plan.id}
-                type="button"
-                className={styles.gridRow}
-                style={{ gridTemplateColumns: template }}
-                onClick={() => setSelectedId(item.plan.id)}
-              >
-                <span>
-                  <b>{item.plan.poNumber}</b>
-                </span>
-                <span className="num">
-                  {formatDateId(item.plan.planDate)}
-                </span>
-                <span>{item.productNames.join(", ")}</span>
-                <span className="sub">
-                  {item.lineCount} baris · {item.sizeCount} size
-                </span>
-                <span className={`${styles.right} num`}>
-                  <b>{item.totalQty}</b>{" "}
-                  <span className="sub">pcs</span>
-                </span>
-                <span>
-                  <span className={`pg ${styles.progress}`}>
-                    <i>
-                      <b
-                        style={{
-                          width: `${(item.cutDone / Math.max(1, item.lineCount)) * 100}%`,
-                        }}
-                      />
-                    </i>
-                    {item.cutDone}/{item.lineCount} baris
-                  </span>
-                </span>
-                <span>
-                  {isActive ? (
-                    <span className="b b-nt">Belum dihitung</span>
-                  ) : (
-                    <span className="b b-nt">—</span>
-                  )}
-                </span>
-                <span>
-                  <span className={statusTones[item.plan.status]}>
-                    {statusLabel(item.plan.status)}
-                  </span>
-                </span>
-                <span>
-                  <Icon name="chevron-right" size={16} />
-                </span>
-              </button>
-            );
-          })
-        )}
-      </div>
-
-      {/* Mobile list */}
-      <div className={`card ${styles.mobileList}`}>
-        {filtered.length === 0 ? (
-          <EmptyState
-            title="Belum ada jadwal"
-            description="Buat jadwal untuk mulai memesan produksi."
-          />
-        ) : (
-          filtered.map((item) => (
-            <button
-              key={item.plan.id}
-              type="button"
-              className={styles.mobileCard}
-              onClick={() => setSelectedId(item.plan.id)}
-            >
-              <span className="row sp" style={{ width: "100%" }}>
-                <b style={{ fontSize: 16 }}>{item.plan.poNumber}</b>
-                <span className={statusTones[item.plan.status]}>
-                  {statusLabel(item.plan.status)}
-                </span>
-              </span>
-              <span className="sub">
-                {formatDateId(item.plan.planDate)} ·{" "}
-                {item.productNames.join(", ")} ·{" "}
-                <b style={{ color: "var(--ink)" }}>{item.totalQty} pcs</b> ·{" "}
-                {item.sizeCount} size
-              </span>
-              <span className={`pg ${styles.progress}`}>
-                <i>
-                  <b style={{ width: `${(item.cutDone / Math.max(1, item.lineCount)) * 100}%` }} />
-                </i>
-                Dipotong {item.cutDone}/{item.lineCount}
-              </span>
-            </button>
-          ))
-        )}
-      </div>
-
       {selected ? (
+        <>
+          <div className={own.pos} role="group" aria-label="Pilih PO">
+            {data.plans.map(({ plan }) => (
+              <button key={plan.id} type="button" className={own.po} aria-pressed={plan.id === selected.plan.id} onClick={() => setSelectedId(plan.id)}>
+                {plan.poNumber}
+                <span className={STATUS[plan.status].tone}>{STATUS[plan.status].label}</span>
+              </button>
+            ))}
+          </div>
+          <CutSheet key={selected.plan.id} plan={selected} yards={yards} canEdit={canEdit} />
+        </>
+      ) : (
+        <Card>
+          <EmptyState title="Belum ada jadwal" description="Buat PO dulu di Input Jadwal." />
+        </Card>
+      )}
+      {selected && open === "proses" ? (
         <PlanDetailDrawer
           plan={selected}
-          onClose={close}
+          onClose={() => {
+            setOpen(null);
+            setError(null);
+          }}
           error={error}
           saving={saving}
-          onAdvance={(to) =>
-            run(advancePlan({ planId: selected.plan.id, to }), `adv-${to}`)
-          }
-          onToggleCheck={toggleCheck}
-          onTailor={(lineId, name) => setTailorValue(selected, lineId, name)}
-          onReceive={(planLineId, vals) =>
-            run(
-              receivePlanResult({ planId: selected.plan.id, planLineId, ...vals }),
-              `recv-${planLineId}`,
-            )
-          }
+          canEdit={canEdit}
+          onAdvance={(to) => advance(selected.plan.id, to)}
           resultsByLine={resultsByLine}
-          groupedBySize={groupedBySize}
           innerTab={inner}
           setInnerTab={setInner}
           locals={locals}
           setLocals={setLocals}
-          tails={tailor}
-          setTail={setTailor}
         />
       ) : null}
-
+      {selected && open === "cetak" ? <PrintPreview plan={selected} onClose={() => setOpen(null)} /> : null}
     </>
   );
 }
@@ -363,50 +204,26 @@ function PlanDetailDrawer({
   onClose,
   error,
   saving,
+  canEdit,
   onAdvance,
-  onToggleCheck,
-  onTailor,
-  onReceive,
   resultsByLine,
-  groupedBySize,
   innerTab,
   setInnerTab,
   locals,
   setLocals,
-  tails,
-  setTail,
 }: {
   plan: PlanDetail;
   onClose: () => void;
   error: string | null;
-  saving: Record<string, boolean>;
+  saving: boolean;
+  canEdit: boolean;
   onAdvance: (to: string) => void;
-  onToggleCheck: (
-    plan: PlanDetail,
-    lineId: string,
-    field: "cutDone" | "lineDone" | "sewingPaid",
-    value: boolean,
-  ) => void;
-  onTailor: (lineId: string, name: string) => void;
-  onReceive: (
-    planLineId: string,
-    vals: {
-      pass: number;
-      defect: number;
-      defectReason?: string;
-      defectAction?: "repair" | "reject";
-    },
-  ) => void;
   resultsByLine: Map<string, { pass: number; defect: number }>;
-  groupedBySize: (plan: PlanDetail) => [string, PlanDetail["lines"]][];
   innerTab: InnerTab;
   setInnerTab: (t: InnerTab) => void;
   locals: Record<string, Record<string, string>>;
   setLocals: Dispatch<SetStateAction<Record<string, Record<string, string>>>>;
-  tails: Record<string, string>;
-  setTail: Dispatch<SetStateAction<Record<string, string>>>;
 }) {
-  const [printOpen, setPrintOpen] = useState(false);
   const [saveState, setSaveState] = useState<
     Record<string, "saving" | "saved" | "error">
   >({});
@@ -437,7 +254,7 @@ function PlanDetailDrawer({
     done: "",
     cancelled: "",
   };
-  const primaryAction = saveLabel[plan.plan.status];
+  const primaryAction = canEdit ? saveLabel[plan.plan.status] : "";
 
   const scheduleSave = (lineId: string, nextLocals?: Record<string, string>) => {
     if (saveTimers.current[lineId]) clearTimeout(saveTimers.current[lineId]);
@@ -478,11 +295,6 @@ function PlanDetailDrawer({
   };
 
   const totalTarget = plan.lines.reduce((n, l) => n + l.qty, 0);
-  const totalDoneQty = plan.lines.reduce(
-    (n, l) => n + (l.lineDone ? l.qty : 0),
-    0,
-  );
-  const cutDoneCount = plan.lines.filter((l) => l.cutDone).length;
   const totalPass = plan.lines.reduce(
     (n, l) => n + (resultsByLine.get(l.id)?.pass ?? 0),
     0,
@@ -497,35 +309,18 @@ function PlanDetailDrawer({
     return n + Math.max(0, l.qty - used);
   }, 0);
 
-  const statusTone = {
-    draft: "b b-nt",
-    reserved: "b b-jd",
-    running: "b b-run",
-    done: "b b-ok",
-    cancelled: "b b-nt",
-  }[plan.plan.status];
-
   return (
     <Drawer
       open
       onClose={onClose}
       variant="xl"
-      eyebrow="Jadwal produksi"
+      eyebrow="Proses PO"
       title={`${plan.plan.poNumber} · ${plan.lines.reduce((n, l) => n + l.qty, 0)} pcs ${Array.from(new Set(plan.lines.map((l) => l.productName))).join(", ")}`}
       titleAside={
-        <span className={statusTone}>
-          {statusLabel(plan.plan.status)}
-        </span>
+        <span className={STATUS[plan.plan.status].tone}>{STATUS[plan.plan.status].label}</span>
       }
       headerAside={
         <div className="seg" role="group" aria-label="Isi jadwal">
-          <button
-            type="button"
-            className={innerTab === "potong" ? "on" : ""}
-            onClick={() => setInnerTab("potong")}
-          >
-            Lembar potong
-          </button>
           <button
             type="button"
             className={innerTab === "bahan" ? "on" : ""}
@@ -545,20 +340,10 @@ function PlanDetailDrawer({
       bodyClassName={styles.bodyFlush}
       footer={
         <>
-          <Button
-            variant="secondary"
-            onClick={() => setPrintOpen(true)}
-            aria-label="Cetak lembar potong"
-          >
-            <span className="ib" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z" /></svg>
-            </span>
-            Cetak lembar potong
-          </Button>
           {primaryAction ? (
             <Button
               variant="primary"
-              disabled={saving[`adv-${plan.plan.status}`]}
+              disabled={saving}
               onClick={() =>
                 plan.plan.status === "draft"
                   ? onAdvance("reserved")
@@ -569,144 +354,13 @@ function PlanDetailDrawer({
                       : undefined
               }
             >
-              {saving[`adv-${plan.plan.status}`] ? "Memproses…" : primaryAction}
+              {saving ? "Memproses…" : primaryAction}
             </Button>
           ) : null}
         </>
       }
     >
       {error ? <Note tone="danger">{error}</Note> : null}
-
-      {innerTab === "potong" ? (
-        <div className="col pad" style={{ gap: 12, paddingTop: 12 }}>
-          <div className={styles.poBar}>
-            <b>
-              {plan.plan.poNumber} · {formatDateId(plan.plan.planDate)}
-            </b>
-            {plan.plan.note ? <span>{plan.plan.note}</span> : null}
-          </div>
-          <div className={styles.progressRow}>
-            <div className="col" style={{ gap: 6 }}>
-              <span className="lbl">Sudah dipotong</span>
-              <span className={styles.pg}>
-                <span className={styles.pgBar}>
-                  <span
-                    className={styles.pgBarFill}
-                    style={{
-                      width: `${plan.lines.length > 0 ? (cutDoneCount / plan.lines.length) * 100 : 0}%`,
-                    }}
-                  />
-                </span>
-                {cutDoneCount}/{plan.lines.length} baris
-              </span>
-            </div>
-            <div className="col" style={{ gap: 6 }}>
-              <span className="lbl">Sudah selesai</span>
-              <span className={styles.pg}>
-                <span className={styles.pgBar}>
-                  <span
-                    className={styles.pgBarFill}
-                    style={{
-                      width: `${totalTarget > 0 ? (totalDoneQty / totalTarget) * 100 : 0}%`,
-                    }}
-                  />
-                </span>
-                {totalDoneQty}/{totalTarget} pcs
-              </span>
-            </div>
-          </div>
-          {groupedBySize(plan).map(([size, lines]) => (
-            <section className={styles.sizeSection} key={size}>
-              <div className={styles.sizeHead}>
-                <span className={styles.sizeTag}>{size}</span>
-                <b>{lines[0]?.productName}</b>
-                <span className="sub">
-                  {lines.length} baris · {lines.reduce((n, l) => n + l.qty, 0)} pcs
-                </span>
-              </div>
-              <div className={styles.cutRowHead} aria-hidden="true">
-                <span>Warna</span>
-                <span>Series</span>
-                <span className={styles.r}>Jumlah</span>
-                <span className={styles.c}>Sudah potong</span>
-                <span>Penjahit</span>
-                <span className={styles.c}>Dibayar jahit</span>
-                <span className={styles.c}>Selesai</span>
-              </div>
-              {lines.map((line) => {
-                const res = resultsByLine.get(line.id);
-                return (
-                  <div
-                    className={`${styles.cutRow}${line.lineDone ? ` ${styles.cutRowDone}` : ""}`}
-                    key={line.id}
-                  >
-                    <span title={`${line.colorName} (${line.fabricCode})`}>
-                      <Swatch color={line.colorHex} size={14} label={line.colorName} />
-                      {line.colorName}
-                      <span className="sub"> ({line.fabricCode})</span>
-                    </span>
-                    <span>{line.seriesName}</span>
-                    <span className={`r num`}>
-                      <b>{line.qty}</b>
-                    </span>
-                    <span className="c">
-                      <input
-                        type="checkbox"
-                        className={styles.checkbox}
-                        checked={line.cutDone}
-                        disabled={plan.plan.status === "done"}
-                        onChange={(e) =>
-                          onToggleCheck(plan, line.id, "cutDone", e.target.checked)
-                        }
-                        aria-label={`Sudah potong ${line.colorName} ${line.seriesName} size ${line.size}`}
-                      />
-                    </span>
-                    <span>
-                      <select
-                        className={styles.selectSm}
-                        value={tails[line.id] ?? line.tailorName ?? ""}
-                        onChange={(e) => {
-                          setTail({ ...tails, [line.id]: e.target.value });
-                          onTailor(line.id, e.target.value);
-                        }}
-                        aria-label={`Penjahit ${line.colorName} ${line.seriesName} size ${line.size}`}
-                      >
-                        <option value="">Pilih</option>
-                        <option>Penjahit 1</option>
-                        <option>Penjahit 2</option>
-                        <option>Penjahit 3</option>
-                      </select>
-                    </span>
-                    <span className="c">
-                      <input
-                        type="checkbox"
-                        className={styles.checkbox}
-                        checked={line.sewingPaid}
-                        disabled={plan.plan.status === "done"}
-                        onChange={(e) =>
-                          onToggleCheck(plan, line.id, "sewingPaid", e.target.checked)
-                        }
-                        aria-label={`Sudah dibayar jahit ${line.colorName} ${line.seriesName} size ${line.size}`}
-                      />
-                    </span>
-                    <span className="c">
-                      <input
-                        type="checkbox"
-                        className={styles.checkbox}
-                        checked={line.lineDone}
-                        onChange={(e) =>
-                          onToggleCheck(plan, line.id, "lineDone", e.target.checked)
-                        }
-                        aria-label={`Selesai ${line.colorName} ${line.seriesName} size ${line.size}`}
-                      />
-                    </span>
-                  </div>
-                );
-              })}
-            </section>
-          ))}
-        </div>
-      ) : null}
 
       {innerTab === "bahan" ? (
         <div className="col pad" style={{ gap: 12, paddingTop: 12 }}>
@@ -716,10 +370,7 @@ function PlanDetailDrawer({
           </Note>
           <div>
             <h3 className="h3">Bahan yang dibutuhkan</h3>
-            <p className="sub">
-              Jumlah tiap baris × Bahan per Pcs produknya, digabung per kode dari
-              Komponen.
-            </p>
+            {plan.requirements.length === 0 ? <p className="sub">Bahan dihitung setelah PO disetujui.</p> : null}
           </div>
           <div className={styles.kbWrap}>
             <div
@@ -802,7 +453,7 @@ function PlanDetailDrawer({
             </div>
           </div>
 
-          {groupedBySize(plan).map(([size, lines]) => (
+          {groupedStatic(plan).map(([size, lines]) => (
             <section className={styles.sizeSection} key={size}>
               <div className={styles.sizeHead}>
                 <span className={styles.sizeTag}>{size}</span>
@@ -979,9 +630,6 @@ function PlanDetailDrawer({
         </div>
       ) : null}
 
-      {printOpen ? (
-        <PrintPreview plan={plan} onClose={() => setPrintOpen(false)} />
-      ) : null}
     </Drawer>
   );
 }

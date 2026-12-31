@@ -376,10 +376,7 @@ export async function saveLineCheckbox(input: unknown): Promise<ActionResult> {
   try {
     await db
       .update(productionPlanLines)
-      .set({
-        [data.field]: data.value,
-        [data.field === "cutDone" ? "cutAt" : data.field]: data.field === "cutDone" ? (data.value ? new Date() : null) : undefined,
-      })
+      .set(data.field === "cutDone" ? { cutDone: data.value, cutAt: data.value ? new Date() : null } : { [data.field]: data.value })
       .where(
         and(
           eq(productionPlanLines.id, data.lineId),

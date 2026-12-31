@@ -1,27 +1,39 @@
-.size {
-  padding: 16px 20px 12px;
+.turun {
+  height: 28px;
+  padding: 0 14px;
+  border: 1px solid var(--ac);
+  border-radius: 999px;
+  color: var(--ac);
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-.row {
-  flex-wrap: wrap;
+.turun:hover {
+  color: #fff;
+  background: var(--ac);
 }
 
-.info {
-  flex-basis: 180px;
+.turun:focus-visible {
+  outline: 2px solid var(--ac);
+  outline-offset: 2px;
 }
 
-.dot {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  border: 1px solid rgba(20, 38, 58, 0.18);
-  border-radius: 7px;
+.checks {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 .confirm {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -31,5 +43,34 @@
   width: 22px;
   height: 22px;
   margin: 0;
-  accent-color: var(--ac);
+  accent-color: var(--ok);
+}
+
+@media (max-width: 799px) {
+  .turun {
+    height: 40px;
+  }
+}
+
+.done {
+  width: 20px;
+  height: 20px;
+  color: var(--ok);
+  vertical-align: middle;
+}
+
+/* Sebelas kolom: judul boleh dua baris supaya muat di laptop. */
+.table th,
+.table td {
+  padding-inline: 8px;
+}
+
+.table thead th {
+  height: 42px;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+.table td span[title] {
+  max-width: 150px;
 }
