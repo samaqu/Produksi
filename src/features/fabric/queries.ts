@@ -1,8 +1,9 @@
 import "server-only";
 
-import { desc, eq, ne, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, ne, or, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { colors, fabricMovements, fabricTypes, users } from "@/db/schema";
+import { colors, fabricMovements, fabricTypes, productionPlanLines, productionPlans, products, users } from "@/db/schema";
+import { yardsFor } from "./rules";
 
 export async function getFabricStock() {
   return db
@@ -23,9 +24,33 @@ export async function getFabricStock() {
     .orderBy(fabricTypes.sortOrder, colors.sortOrder);
 }
 
+/** Yard yang masih akan dipotong per warna: jadwal yang belum jalan, atau jalan tapi belum dipotong. */
+async function getPlannedYards() {
+  const rows = await db
+    .select({
+      colorId: productionPlanLines.colorId,
+      product: products.name,
+      qty: sql<number>`sum(${productionPlanLines.qty})::int`,
+    })
+    .from(productionPlanLines)
+    .innerJoin(productionPlans, eq(productionPlans.id, productionPlanLines.planId))
+    .innerJoin(products, eq(products.id, productionPlanLines.productId))
+    .where(
+      or(
+        inArray(productionPlans.status, ["draft", "reserved"]),
+        and(eq(productionPlans.status, "running"), eq(productionPlanLines.cutDone, false)),
+      ),
+    )
+    .groupBy(productionPlanLines.colorId, products.name);
+  const planned = new Map<string, number>();
+  for (const row of rows) planned.set(row.colorId, (planned.get(row.colorId) ?? 0) + yardsFor(row.product, row.qty));
+  return planned;
+}
+
 export async function getFabricData() {
-  const [stock, history] = await Promise.all([
+  const [stock, planned, history] = await Promise.all([
     getFabricStock(),
+    getPlannedYards(),
     db
       .select({
         id: fabricMovements.id,
@@ -44,7 +69,7 @@ export async function getFabricData() {
       .orderBy(desc(fabricMovements.occurredAt), desc(fabricMovements.createdAt))
       .limit(20),
   ]);
-  return { stock, history };
+  return { stock: stock.map((item) => ({ ...item, planned: planned.get(item.colorId) ?? 0 })), history };
 }
 
 export type FabricData = Awaited<ReturnType<typeof getFabricData>>;

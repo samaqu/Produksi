@@ -5,17 +5,18 @@ import { Button, SearchInput } from "@/components/ui/controls";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/primitives";
 import styles from "@/features/inventory/components/sheet.module.css";
-import { formatQty } from "@/lib/format";
+import plan from "@/features/sheets/components/plan.module.css";
+import { SizeTabs } from "@/features/sheets/components/SizeTabs";
+import { formatDateId, formatQty } from "@/lib/format";
 import type { FabricData } from "../queries";
 import { YARDS_PER_SHIRT, estimateShirts } from "../rules";
 import { FabricDrawer } from "./FabricDrawer";
 import own from "./fabric.module.css";
 
 type Stock = FabricData["stock"];
-type Sheet = "ada" | "habis" | "riwayat";
 
 /** Selalu ada angka di belakang koma, supaya yard sejajar dan gampang dibandingkan. */
-const yard = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+const yard = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 const sum = (rows: Stock, pick: (item: Stock[number]) => number) => rows.reduce((total, item) => total + pick(item), 0);
 
@@ -27,44 +28,30 @@ function groupByFabric(rows: Stock) {
 
 function Num({ value, text, className = "" }: { value: number; text: string; className?: string }) {
   return (
-    <td className={`${styles.num} ${own.right} ${className}`}>
+    <td className={`${styles.num} ${own.right} ${value < 0 ? own.minus : ""} ${className}`}>
       {value ? text : <span className={styles.zero} aria-label="0">·</span>}
     </td>
   );
 }
 
-/** Yard dan perkiraan baju untuk satu warna, satu jenis kain, atau semuanya. */
-function YardCells({ rows }: { rows: Stock }) {
-  const yards = sum(rows, (item) => item.yards);
-  const shirts = sum(rows, (item) => estimateShirts(item.yards));
-  return (
-    <>
-      <Num value={yards} text={yard.format(yards)} className={`${styles.kain} ${styles.strong}`} />
-      <Num value={shirts} text={formatQty(shirts)} />
-    </>
-  );
-}
-
-function YardHeads() {
-  return (
-    <>
-      <th className={`${styles.num} ${styles.kain} ${own.right}`}>Yard</th>
-      <th className={`${styles.num} ${own.right}`}>≈ Baju</th>
-    </>
-  );
-}
-
-function StockTable({ rows }: { rows: Stock }) {
-  const rolls = sum(rows, (item) => item.rolls);
+function StockTable({ rows, most }: { rows: Stock; most: number }) {
+  const total = {
+    rolls: sum(rows, (item) => item.rolls),
+    yards: sum(rows, (item) => item.yards),
+    shirts: sum(rows, (item) => estimateShirts(item.yards)),
+    planned: sum(rows, (item) => item.planned),
+  };
   return (
     <table>
       <thead>
         <tr>
           <th>Kain</th>
-          <th>Warna</th>
-          <th className={styles.wide}>Kode</th>
+          <th className={styles.color}>Warna</th>
           <th className={`${styles.num} ${own.right}`}>Roll</th>
-          <YardHeads />
+          <th className={`${styles.kain} ${own.right}`}>Sisa (yard)</th>
+          <th className={`${styles.num} ${own.right}`}>≈ Baju</th>
+          <th className={`${styles.num} ${own.right}`}>Rencana PO</th>
+          <th className={`${styles.num} ${own.right}`}>Setelah rencana</th>
         </tr>
       </thead>
       {groupByFabric(rows).map(([code, items]) => (
@@ -72,55 +59,41 @@ function StockTable({ rows }: { rows: Stock }) {
           {items.map((item, index) => (
             <tr key={item.colorId}>
               {index === 0 ? (
-                <th scope="rowgroup" rowSpan={items.length} className={own.fabric}><span>{code}</span></th>
+                <th scope="rowgroup" rowSpan={items.length} className={`${plan.size} ${own.fabric}`}><span>{code}</span></th>
               ) : null}
-              <th scope="row" className={own.name}>
+              <th scope="row" className={styles.color}>
                 <span className={styles.swatch} style={{ background: item.hex }} />
                 {item.colorName}
+                {item.colorCode === "-" ? null : <span className={plan.code}>{item.colorCode}</span>}
               </th>
-              <td className={styles.wide}>{item.colorCode}</td>
               <Num value={item.rolls} text={formatQty(item.rolls)} />
-              <YardCells rows={[item]} />
+              <td className={`${styles.kain} ${styles.strong} ${item.yards < 0 ? own.minus : ""}`}>
+                <span className={own.yard}>
+                  <span className={own.track} aria-hidden="true">
+                    <i style={{ width: `${Math.max(0, (item.yards / most) * 100)}%` }} />
+                  </span>
+                  <span className={own.amount}>{item.yards ? yard.format(item.yards) : <span className={styles.zero}>·</span>}</span>
+                </span>
+              </td>
+              <Num value={estimateShirts(item.yards)} text={formatQty(estimateShirts(item.yards))} />
+              <Num value={item.planned} text={yard.format(item.planned)} />
+              <Num value={item.yards - item.planned} text={yard.format(item.yards - item.planned)} />
             </tr>
           ))}
         </tbody>
       ))}
       <tfoot>
         <tr className={styles.total}>
-          <th>TOTAL</th>
-          <td>{rows.length} warna</td>
-          <td className={styles.wide} />
-          <Num value={rolls} text={formatQty(rolls)} />
-          <YardCells rows={rows} />
+          <th />
+          <th className={styles.color}>TOTAL</th>
+          <Num value={total.rolls} text={formatQty(total.rolls)} />
+          <Num value={total.yards} text={yard.format(total.yards)} />
+          <Num value={total.shirts} text={formatQty(total.shirts)} />
+          <Num value={total.planned} text={yard.format(total.planned)} />
+          <Num value={total.yards - total.planned} text={yard.format(total.yards - total.planned)} />
         </tr>
       </tfoot>
     </table>
-  );
-}
-
-/** Subtotal di tabel sendiri, supaya tidak tertukar dengan stok satu warna. */
-function FabricSummary({ rows }: { rows: Stock }) {
-  return (
-    <div className={`${styles.book} ${own.side}`} data-metric="mix">
-      <div className={styles.grid} tabIndex={0} role="region" aria-label="Total per jenis kain">
-        <table>
-          <thead>
-            <tr>
-              <th>Per jenis kain</th>
-              <YardHeads />
-            </tr>
-          </thead>
-          <tbody>
-            {groupByFabric(rows).map(([code, items]) => (
-              <tr key={code}>
-                <th scope="row" className={own.name}>{code}</th>
-                <YardCells rows={items} />
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
   );
 }
 
@@ -141,7 +114,7 @@ function HistoryTable({ rows }: { rows: FabricData["history"] }) {
         {rows.map((item) => (
           <tr key={item.id}>
             <th scope="row" className={styles.color}>{item.colorName}</th>
-            <td>{item.date}</td>
+            <td>{formatDateId(item.date)}</td>
             <td className={`${styles.num} ${styles.strong}`}>{item.yards > 0 ? "+" : ""}{formatQty(item.yards)}</td>
             <td className={styles.num}>{item.rolls > 0 ? "+" : ""}{formatQty(item.rolls)}</td>
             <td>{item.userName ?? "-"}</td>
@@ -155,7 +128,8 @@ function HistoryTable({ rows }: { rows: FabricData["history"] }) {
 
 export function FabricPage({ data, canEdit }: { data: FabricData; canEdit: boolean }) {
   const [query, setQuery] = useState("");
-  const [sheet, setSheet] = useState<Sheet>("ada");
+  /** "semua", "habis", "riwayat", atau kode kain. */
+  const [tab, setTab] = useState("semua");
   const [drawer, setDrawer] = useState<"in" | "out" | null>(null);
   const needle = query.trim().toLowerCase();
   const matches = (text: string) => text.toLowerCase().includes(needle);
@@ -164,13 +138,12 @@ export function FabricPage({ data, canEdit }: { data: FabricData; canEdit: boole
   const available = stock.filter((item) => item.yards !== 0);
   const empty = stock.filter((item) => item.yards === 0);
   const history = data.history.filter((item) => matches(item.colorName));
+  const fabrics = groupByFabric(data.stock.filter((item) => item.yards !== 0));
+  const rows = tab === "habis" ? empty : tab === "semua" ? available : available.filter((item) => item.fabricCode === tab);
 
-  const sheets: { value: Sheet; label: string; count: number }[] = [
-    { value: "ada", label: "Ada kain", count: available.length },
-    { value: "habis", label: "Habis", count: empty.length },
-    { value: "riwayat", label: "Riwayat", count: history.length },
-  ];
-  const count = sheets.find((item) => item.value === sheet)!.count;
+  const yards = sum(data.stock, (item) => item.yards);
+  const planned = sum(data.stock, (item) => item.planned);
+  const most = Math.max(1, ...data.stock.map((item) => item.yards));
 
   return (
     <>
@@ -191,32 +164,41 @@ export function FabricPage({ data, canEdit }: { data: FabricData; canEdit: boole
           </>
         }
       />
-      <div className={own.layout}>
-        <div className={`${styles.book} ${own.main}`} data-metric="mix">
-          <div className={`${styles.grid} ${own.grid}`} tabIndex={0} role="region" aria-label="Tabel stok kain">
-            {count === 0 ? (
-              needle ? (
-                <EmptyState title="Tidak ada yang cocok" description="Coba nama warna atau kode kain lain." />
-              ) : sheet === "riwayat" ? (
-                <EmptyState title="Belum ada catatan" description="Kain masuk dan keluar sejak stok awal muncul di sini." />
-              ) : (
-                <EmptyState title="Kosong" description="Tidak ada warna di lembar ini." />
-              )
-            ) : sheet === "riwayat" ? (
-              <HistoryTable rows={history} />
-            ) : (
-              <StockTable rows={sheet === "ada" ? available : empty} />
-            )}
-          </div>
-          <div className={styles.sheets} role="group" aria-label="Pilih lembar">
-            {sheets.map((item) => (
-              <button key={item.value} type="button" aria-pressed={sheet === item.value} onClick={() => setSheet(item.value)}>
-                {item.label} <span>{item.count}</span>
-              </button>
-            ))}
+      <div className={plan.facts}>
+        <div className={plan.fact}><span className="sub">Sisa kain</span><b>{yard.format(yards)} yard</b></div>
+        <div className={plan.fact}><span className="sub">Perkiraan jadi</span><b>{formatQty(sum(data.stock, (item) => estimateShirts(item.yards)))} baju</b></div>
+        <div className={plan.fact}><span className="sub">Roll</span><b>{formatQty(sum(data.stock, (item) => item.rolls))}</b></div>
+        <div className={plan.progress}>
+          <span className="sub">Akan dipakai jadwal {yard.format(planned)} dari {yard.format(yards)} yard</span>
+          <div className="bar" role="progressbar" aria-label="Akan dipakai jadwal" aria-valuemin={0} aria-valuemax={Math.round(yards)} aria-valuenow={Math.round(planned)}>
+            <i className={own.used} style={{ width: `${yards > 0 ? Math.min(100, (planned / yards) * 100) : 0}%` }} />
           </div>
         </div>
-        {sheet === "ada" && available.length > 0 ? <FabricSummary rows={available} /> : null}
+      </div>
+      <div className={`${styles.book} ${plan.book}`} data-metric="mix">
+        <div className={`${styles.grid} ${plan.grid} ${own.grid}`} tabIndex={0} role="region" aria-label="Tabel stok kain">
+          {tab === "riwayat" ? (
+            history.length > 0 ? (
+              <HistoryTable rows={history} />
+            ) : (
+              <EmptyState title="Belum ada catatan" description="Kain masuk, keluar, dan yang dipotong untuk PO muncul di sini." />
+            )
+          ) : rows.length > 0 ? (
+            <StockTable rows={rows} most={most} />
+          ) : (
+            <EmptyState title="Tidak ada yang cocok" description="Coba kata lain, atau pilih lembar Semua." />
+          )}
+        </div>
+        <SizeTabs
+          value={tab}
+          onChange={setTab}
+          items={[
+            { value: "semua", label: "Semua", count: available.length },
+            ...fabrics.map(([code, items]) => ({ value: code, label: code, count: items.length })),
+            { value: "habis", label: "Habis", count: empty.length },
+            { value: "riwayat", label: "Riwayat" },
+          ]}
+        />
       </div>
       {drawer ? <FabricDrawer kind={drawer} stock={data.stock} onClose={() => setDrawer(null)} /> : null}
     </>

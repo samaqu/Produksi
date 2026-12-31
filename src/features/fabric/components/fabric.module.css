@@ -1,78 +1,83 @@
-/* Pelengkap sheet.module.css: tabel rapat selebar isinya, supaya nama dan angka berdekatan. */
-.layout {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.main {
-  flex: 0 1 660px;
-  min-width: 0;
-}
-
-.side {
-  flex: 0 1 300px;
-  min-width: 0;
-}
-
 .search {
-  width: 240px;
+  width: 220px;
 }
 
-.main .grid {
-  max-height: max(300px, calc(100dvh - 182px));
+/* Tanpa pilihan PO di atasnya, jadi tabelnya boleh lebih tinggi. */
+.grid.grid {
+  max-height: max(320px, calc(100dvh - 280px));
 }
 
-.layout td.right,
-.layout th.right {
+.grid tbody th.fabric {
+  width: auto;
+  padding-inline: 12px;
+  font-size: 15px;
+}
+
+.grid td.right,
+.grid th.right {
   padding-inline: 14px;
   text-align: right;
 }
 
-.layout tbody th.name {
-  font-weight: 500;
+.yard {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
-.layout tfoot th {
+.amount {
+  min-width: 48px;
+  text-align: right;
+}
+
+/* Panjang batang dibanding warna yang kainnya paling banyak. */
+.track {
+  flex: none;
+  width: 110px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #f6e9b8;
+}
+
+.track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #d39a1a;
+}
+
+.used.used {
+  background: var(--ac);
+}
+
+.grid .minus {
+  color: var(--no);
   font-weight: 700;
-}
-
-.layout th.fabric {
-  color: var(--ink2);
-  font-weight: 700;
-  vertical-align: top;
-}
-
-/* Kode kain ikut turun saat kelompoknya digulir. */
-.fabric span {
-  position: sticky;
-  top: 32px;
-  line-height: 32px;
 }
 
 @media (max-width: 799px) {
-  .layout {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .main,
-  .side {
-    flex: none;
-  }
-
   .search {
     width: 100%;
   }
 
-  .main .grid {
-    max-height: max(320px, calc(100dvh - 440px));
+  .grid.grid {
+    max-height: max(360px, calc(100dvh - 400px));
   }
 
-  .layout .main th,
-  .layout .main td,
-  .layout td.right,
-  .layout th.right {
+  .grid tbody th.fabric {
     padding-inline: 6px;
+    font-size: 13px;
+  }
+
+  .grid td.right,
+  .grid th.right {
+    padding-inline: 8px;
+  }
+
+  .track {
+    display: none;
   }
 }
