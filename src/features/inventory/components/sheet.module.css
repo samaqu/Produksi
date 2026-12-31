@@ -17,6 +17,11 @@
   --mark: #a35a00;
 }
 
+.book[data-metric="mix"] {
+  --head: #e6eaef;
+  --mark: var(--ac);
+}
+
 .book[data-metric="all"] {
   --head: #cfe2f6;
   --tint: #edf4fc;
@@ -67,7 +72,7 @@
 }
 
 .grid thead .total > * {
-  top: 33px;
+  top: 32px;
   border-bottom: 2px solid #9aa5b1;
   background: #f3f5f7;
   font-weight: 700;
@@ -122,6 +127,52 @@
   border: 1px solid rgba(20, 38, 58, 0.25);
   border-radius: 3px;
   vertical-align: -2px;
+}
+
+/* Kelompok kolom di Dashboard Stok, warnanya sama dengan sheet asli. */
+.grid thead .kain {
+  background: #fbeeb8;
+}
+
+.grid thead .rak {
+  background: #d5ead9;
+}
+
+.grid thead .wip {
+  background: #fbe3bd;
+}
+
+.grid thead .gabung {
+  background: #cfe2f6;
+}
+
+.grid tbody .kain {
+  background: #fefaea;
+}
+
+.grid tbody .rak {
+  background: #edf7ef;
+}
+
+.grid tbody .wip {
+  background: #fef6e7;
+}
+
+.grid tbody .gabung {
+  background: #edf4fc;
+}
+
+.grid .strong {
+  font-weight: 700;
+}
+
+/* Judul dua baris: total turun satu baris lagi. */
+.grid thead .second > * {
+  top: 32px;
+}
+
+.grid thead .second + .total > * {
+  top: 64px;
 }
 
 /* Tab lembar di bawah */

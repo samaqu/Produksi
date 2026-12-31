@@ -9,7 +9,7 @@ import { formatQty } from "@/lib/format";
 import type { InventoryData } from "../queries";
 import { addQty, sumQty, type InventoryRow, type SizeQty } from "../summary";
 import { useInventoryFilter } from "./InventoryFilter";
-import styles from "./sizeStock.module.css";
+import styles from "./sheet.module.css";
 
 type Metric = "rack" | "wip" | "all";
 

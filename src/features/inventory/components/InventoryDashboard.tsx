@@ -1,103 +1,178 @@
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import { MobileSectionNav } from "@/components/shell/MobileSectionNav";
 import { STOCK_SECTIONS } from "@/components/shell/stock-sections";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Card, EmptyState, StatCard } from "@/components/ui/primitives";
+import { Card, EmptyState } from "@/components/ui/primitives";
+import { estimateShirts } from "@/features/fabric/rules";
 import { formatQty } from "@/lib/format";
 import type { InventoryData } from "../queries";
-import { addQty, sumQty, type SizeQty } from "../summary";
+import { addQty, sumQty, type InventoryRow, type SizeQty } from "../summary";
 import { useInventoryFilter } from "./InventoryFilter";
-import styles from "./inventory.module.css";
+import styles from "./sheet.module.css";
 
-function Cells({ value, sizes, tone }: { value: SizeQty; sizes: string[]; tone: string }) {
+function Num({ value, className = "" }: { value: number | undefined; className?: string }) {
+  return value ? (
+    <td className={`${styles.num} ${className}`}>{formatQty(value)}</td>
+  ) : (
+    <td className={`${styles.num} ${styles.zero} ${className}`} aria-label="0">·</td>
+  );
+}
+
+/** Satu kelompok kolom: per size kalau tab lengkap, lalu totalnya. */
+function Group({ value, sizes, tone }: { value: SizeQty; sizes: string[]; tone: string }) {
   return (
     <>
       {sizes.map((size) => (
-        <td key={size} className={`${styles.qty} ${tone}`}>
-          {value[size] ? formatQty(value[size]) : <span className={styles.zero}>0</span>}
-        </td>
+        <Num key={size} value={value[size]} />
       ))}
-      <td className={`${styles.qty} ${styles.total} ${tone}`}>{formatQty(sumQty(value))}</td>
+      <Num value={sumQty(value)} className={`${tone} ${styles.strong}`} />
     </>
   );
 }
 
 export function InventoryDashboard({ data }: { data: InventoryData }) {
   const { filtered, controls } = useInventoryFilter(data.rows, data.products);
+  const [detail, setDetail] = useState(false);
+
+  const byColor = new Map<string, InventoryRow[]>();
+  for (const row of filtered) {
+    const key = `${row.fabricCode}:${row.colorName}`;
+    byColor.set(key, [...(byColor.get(key) ?? []), row]);
+  }
+
   const rack = addQty(filtered.map((row) => row.rack));
   const wip = addQty(filtered.map((row) => row.wip));
+  // Kain dihitung sekali per warna, bukan per baris.
+  const fabric = [...byColor.values()].map((rows) => rows[0]!.fabricYards);
+  const yards = fabric.reduce((sum, value) => sum + value, 0);
+  const shirts = fabric.reduce((sum, value) => sum + estimateShirts(value), 0);
+  const sizes = detail ? data.sizes.filter((size) => rack[size] || wip[size]) : [];
+
+  const groups = [
+    { label: "Di rak", tone: styles.rak! },
+    { label: "WIP", tone: styles.wip! },
+    { label: "Rak + WIP", tone: styles.gabung! },
+  ];
+  const span = detail ? 2 : 1;
 
   return (
     <>
-      <PageHeader title="Dashboard Stok" subtitle="Baju di rak dan yang masih dikerjakan, per warna dan size." />
+      <PageHeader title="Dashboard Stok" subtitle="Kain, baju di rak, dan yang masih dikerjakan, per warna." />
       <MobileSectionNav items={STOCK_SECTIONS} current="stok" ariaLabel="Bagian stok" />
-      <div className="g3">
-        <StatCard label="Di rak" value={formatQty(sumQty(rack))} sub="pcs siap kirim" />
-        <StatCard label="WIP" value={formatQty(sumQty(wip))} sub="pcs sudah dipotong, belum masuk rak" />
-        <StatCard label="Rak + WIP" value={formatQty(sumQty(rack) + sumQty(wip))} sub="pcs total nanti" />
-      </div>
       {controls}
       {filtered.length === 0 ? (
         <Card>
           <EmptyState title="Tidak ada stok yang cocok" description="Ubah pencarian atau pilih produk lain." />
         </Card>
       ) : (
-        <Card className={styles.scroll}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th rowSpan={2} className={styles.sticky}>Warna</th>
-                <th rowSpan={2}>Produk dan series</th>
-                <th colSpan={data.sizes.length + 1} className={styles.rack}>Di rak (pcs)</th>
-                <th colSpan={data.sizes.length + 1} className={styles.wip}>WIP (pcs)</th>
-                <th rowSpan={2} className={styles.qty}>Rak + WIP</th>
-              </tr>
-              <tr>
-                {[styles.rack, styles.wip].map((tone) => (
-                  <Fragment key={tone}>
-                    {data.sizes.map((size) => (
-                      <th key={size} className={`${styles.qty} ${tone}`}>{size}</th>
-                    ))}
-                    <th className={`${styles.qty} ${tone}`}>Total</th>
-                  </Fragment>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((row) => (
-                <tr key={row.key}>
-                  <th scope="row" className={styles.sticky}>
-                    <span className={styles.color}>
-                      <span className={styles.dot} style={{ background: row.hex }} />
-                      <span>
-                        {row.colorName}
-                        <small>{row.fabricCode}, kain {formatQty(row.fabricYards)} yard</small>
-                      </span>
-                    </span>
+        <div className={styles.book} data-metric="mix">
+          <div className={styles.grid} tabIndex={0} role="region" aria-label="Tabel dashboard stok">
+            <table>
+              <thead>
+                <tr>
+                  <th rowSpan={span} className={styles.color}>Warna</th>
+                  <th rowSpan={span} className={styles.wide}>Kain</th>
+                  <th rowSpan={span} className={styles.wide}>Produk</th>
+                  <th rowSpan={span}>Series</th>
+                  <th rowSpan={span} className={`${styles.num} ${styles.kain}`}>
+                    <span className={styles.full}>Sisa kain (yard)</span>
+                    <span className={styles.short}>Kain</span>
                   </th>
-                  <td>
-                    {row.product}
-                    <small>{row.seriesGroup}</small>
-                  </td>
-                  <Cells value={row.rack} sizes={data.sizes} tone={styles.rack!} />
-                  <Cells value={row.wip} sizes={data.sizes} tone={styles.wip!} />
-                  <td className={`${styles.qty} ${styles.total}`}>{formatQty(sumQty(row.rack) + sumQty(row.wip))}</td>
+                  <th rowSpan={span} className={`${styles.num} ${styles.kain} ${styles.wide}`}>≈ Baju</th>
+                  {groups.map((group) => (
+                    <th key={group.label} colSpan={sizes.length + 1} className={`${styles.num} ${group.tone}`}>
+                      {group.label === "Rak + WIP" ? (
+                        <>
+                          <span className={styles.full}>{group.label}</span>
+                          <span className={styles.short}>Total</span>
+                        </>
+                      ) : (
+                        group.label
+                      )}
+                    </th>
+                  ))}
                 </tr>
+                {detail ? (
+                  <tr className={styles.second}>
+                    {groups.map((group) => (
+                      <Fragment key={group.label}>
+                        {sizes.map((size) => (
+                          <th key={size} className={`${styles.num} ${group.tone}`}>{size}</th>
+                        ))}
+                        <th className={`${styles.num} ${group.tone}`}>Total</th>
+                      </Fragment>
+                    ))}
+                  </tr>
+                ) : null}
+                <tr className={styles.total}>
+                  <th className={styles.color}>TOTAL</th>
+                  <td className={styles.wide} />
+                  <td className={styles.wide} />
+                  <td>{byColor.size} warna</td>
+                  <Num value={yards} />
+                  <Num value={shirts} className={styles.wide} />
+                  <Group value={rack} sizes={sizes} tone="" />
+                  <Group value={wip} sizes={sizes} tone="" />
+                  <Group value={addQty([rack, wip])} sizes={sizes} tone="" />
+                </tr>
+              </thead>
+              {[...byColor].map(([key, rows]) => (
+                <tbody key={key}>
+                  {rows.map((row, index) => (
+                    <tr key={row.key}>
+                      {index === 0 ? (
+                        <>
+                          <th scope="rowgroup" rowSpan={rows.length} className={styles.color}>
+                            <span className={styles.swatch} style={{ background: row.hex }} />
+                            {row.colorName}
+                          </th>
+                          <td rowSpan={rows.length} className={styles.wide}>{row.fabricCode}</td>
+                        </>
+                      ) : null}
+                      <td className={styles.wide}>{row.product}</td>
+                      <td>
+                        <span className={styles.full}>{row.seriesGroup === "Tanpa series" ? "-" : row.seriesGroup}</span>
+                        <span className={styles.short}>
+                          {row.seriesGroup === "Tanpa series" ? row.product : row.seriesGroup.split(" / ")[0]}
+                        </span>
+                      </td>
+                      {index === 0 ? (
+                        <>
+                          <td rowSpan={rows.length} className={`${styles.num} ${styles.kain}`}>
+                            {row.fabricYards ? formatQty(row.fabricYards) : <span className={styles.zero}>·</span>}
+                          </td>
+                          <td rowSpan={rows.length} className={`${styles.num} ${styles.kain} ${styles.wide}`}>
+                            {estimateShirts(row.fabricYards) || <span className={styles.zero}>·</span>}
+                          </td>
+                        </>
+                      ) : null}
+                      <Group value={row.rack} sizes={sizes} tone={styles.rak!} />
+                      <Group value={row.wip} sizes={sizes} tone={styles.wip!} />
+                      <Group value={addQty([row.rack, row.wip])} sizes={sizes} tone={styles.gabung!} />
+                    </tr>
+                  ))}
+                </tbody>
               ))}
-            </tbody>
-            <tfoot>
-              <tr>
-                <th scope="row" className={styles.sticky}>Total</th>
-                <td>Ikut saringan</td>
-                <Cells value={rack} sizes={data.sizes} tone={styles.rack!} />
-                <Cells value={wip} sizes={data.sizes} tone={styles.wip!} />
-                <td className={`${styles.qty} ${styles.total}`}>{formatQty(sumQty(rack) + sumQty(wip))}</td>
-              </tr>
-            </tfoot>
-          </table>
-        </Card>
+            </table>
+          </div>
+          <div className={styles.sheets} role="group" aria-label="Pilih tampilan">
+            {[
+              { label: "Ringkas", value: false },
+              { label: "Per size", value: true },
+            ].map((sheet) => (
+              <button
+                key={sheet.label}
+                type="button"
+                aria-pressed={detail === sheet.value}
+                onClick={() => setDetail(sheet.value)}
+              >
+                {sheet.label}
+              </button>
+            ))}
+          </div>
+        </div>
       )}
     </>
   );

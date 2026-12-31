@@ -112,12 +112,29 @@ export async function getInventory(): Promise<InventoryData> {
   for (const row of lineRows) add("wip", row, wipQty(row));
   entries.sort((a, b) => a.order[0]! - b.order[0]! || a.order[1]! - b.order[1]! || a.order[2]! - b.order[2]!);
 
+  // Warna yang cuma punya kain tetap satu baris, supaya total kain di dashboard lengkap.
+  const used = new Set([...rackRows, ...lineRows].map((row) => row.colorId));
+  const fabricOnly: InventoryRow[] = fabricRows
+    .filter((row) => row.yards > 0 && !used.has(row.colorId))
+    .map((row) => ({
+      key: `kain:${row.colorId}`,
+      product: "-",
+      colorName: row.colorName,
+      colorCode: row.colorCode,
+      hex: row.hex,
+      fabricCode: row.fabricCode,
+      fabricYards: row.yards,
+      seriesGroup: "Tanpa series",
+      rack: {},
+      wip: {},
+    }));
+
   // Size yang belum ada di master (misalnya 3XL) tetap tampil, supaya jumlahnya tidak hilang diam-diam.
   const labels = [...new Set([...sizeRows.map((row) => row.label), ...entries.map(({ entry }) => entry.size)])];
 
   return {
     sizes: labels,
     products: [...new Set(seriesRows.map((row) => row.product))],
-    rows: groupInventory(entries.map(({ entry }) => entry)),
+    rows: [...groupInventory(entries.map(({ entry }) => entry)), ...fabricOnly],
   };
 }
