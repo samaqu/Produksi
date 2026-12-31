@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, EmptyState, Note } from "@/components/ui/primitives";
+import { Tabs } from "@/components/ui/Tabs";
 import { formatQty } from "@/lib/format";
 import type { InventoryData } from "../queries";
 import { addQty, sumQty, type InventoryRow, type SizeQty } from "../summary";
@@ -39,15 +40,21 @@ export function SizeStock({ data }: { data: InventoryData }) {
 
   return (
     <>
-      <PageHeader title="Stok per Size" subtitle="Stok rak langsung dari office. Ganti tab di bawah tabel untuk lihat WIP." />
+      <PageHeader title="Stok per Size" subtitle="Stok rak langsung dari office. Ganti tab untuk lihat WIP." />
       {data.rackIssue ? <Note tone="warning">{data.rackIssue}</Note> : null}
       {controls}
+      <Tabs
+        ariaLabel="Pilih data"
+        value={metric}
+        onChange={(value) => setMetric(value as Metric)}
+        items={SHEETS.map((sheet) => ({ ...sheet, count: sumQty(pick(total, sheet.value)) }))}
+      />
       {filtered.length === 0 ? (
         <Card>
           <EmptyState title="Tidak ada stok yang cocok" description="Ubah pencarian atau pilih produk lain." />
         </Card>
       ) : (
-        <div className={styles.book} data-metric={metric}>
+        <div className={styles.book}>
           <div className={styles.grid} tabIndex={0} role="region" aria-label="Tabel stok per size">
             <table>
               <thead>
@@ -110,19 +117,6 @@ export function SizeStock({ data }: { data: InventoryData }) {
                 </tr>
               </tfoot>
             </table>
-          </div>
-          <div className={styles.sheets} role="group" aria-label="Pilih data">
-            {SHEETS.map((sheet) => (
-              <button
-                key={sheet.value}
-                type="button"
-                aria-pressed={metric === sheet.value}
-                onClick={() => setMetric(sheet.value)}
-              >
-                {sheet.label}
-                <span>{formatQty(sumQty(pick(total, sheet.value)))}</span>
-              </button>
-            ))}
           </div>
         </div>
       )}

@@ -1,6 +1,6 @@
 import type { IconName } from "@/components/ui/icons";
 
-export type MenuGroup = { label: string; short: string; icon: IconName; items: { href: string; label: string; icon: IconName }[] };
+export type MenuGroup = { label: string; short: string; icon: IconName; items: { href: string; label: string }[] };
 
 /** Nama dan urutan empat kelompok pertama sama dengan tab di sheet Rekap Stok Kain Samaqu. */
 export const MENU: MenuGroup[] = [
@@ -9,9 +9,9 @@ export const MENU: MenuGroup[] = [
     short: "Stok",
     icon: "package",
     items: [
-      { href: "/", label: "Beranda", icon: "home" },
-      { href: "/stok", label: "Dashboard Stok", icon: "package" },
-      { href: "/stok-size", label: "Stok per Size", icon: "scale" },
+      { href: "/", label: "Beranda" },
+      { href: "/stok", label: "Dashboard Stok" },
+      { href: "/stok-size", label: "Stok per Size" },
     ],
   },
   {
@@ -19,10 +19,10 @@ export const MENU: MenuGroup[] = [
     short: "Produksi",
     icon: "calendar",
     items: [
-      { href: "/input-jadwal", label: "Input Jadwal", icon: "pencil" },
-      { href: "/jadwal", label: "Jadwal Cetak", icon: "printer" },
-      { href: "/finishing", label: "Cek Finishing", icon: "check-circle" },
-      { href: "/rekap-produksi", label: "Rekap Produksi", icon: "calendar" },
+      { href: "/input-jadwal", label: "Input Jadwal" },
+      { href: "/jadwal", label: "Jadwal Cetak" },
+      { href: "/finishing", label: "Cek Finishing" },
+      { href: "/rekap-produksi", label: "Rekap Produksi" },
     ],
   },
   {
@@ -30,9 +30,9 @@ export const MENU: MenuGroup[] = [
     short: "Kain",
     icon: "tag",
     items: [
-      { href: "/kain", label: "Stok Kain", icon: "tag" },
-      { href: "/spek-kain", label: "Spek Kain", icon: "info" },
-      { href: "/roll", label: "Roll", icon: "ring" },
+      { href: "/kain", label: "Stok Kain" },
+      { href: "/spek-kain", label: "Spek Kain" },
+      { href: "/roll", label: "Roll" },
     ],
   },
   {
@@ -40,11 +40,11 @@ export const MENU: MenuGroup[] = [
     short: "Rekap",
     icon: "doc",
     items: [
-      { href: "/stok-rak", label: "Stok Rak", icon: "box" },
-      { href: "/jadwal-potong", label: "Jadwal Potong", icon: "calendar" },
-      { href: "/warna", label: "Komponen", icon: "grid" },
-      { href: "/ringkasan-stok", label: "Ringkasan Stok", icon: "doc" },
-      { href: "/rekap-wip", label: "Rekap WIP", icon: "clock" },
+      { href: "/stok-rak", label: "Stok Rak" },
+      { href: "/jadwal-potong", label: "Jadwal Potong" },
+      { href: "/warna", label: "Komponen" },
+      { href: "/ringkasan-stok", label: "Ringkasan Stok" },
+      { href: "/rekap-wip", label: "Rekap WIP" },
     ],
   },
   {
@@ -52,13 +52,13 @@ export const MENU: MenuGroup[] = [
     short: "Lainnya",
     icon: "sliders",
     items: [
-      { href: "/aksesoris", label: "Pasang Aksesoris", icon: "ring" },
-      { href: "/bahan", label: "Bahan per Pcs", icon: "flask" },
-      { href: "/material", label: "Stok Material", icon: "box" },
-      { href: "/mutasi", label: "Mutasi Stok", icon: "swap" },
-      { href: "/pengeluaran", label: "Pengeluaran", icon: "receipt" },
-      { href: "/mesin", label: "Mesin", icon: "wrench" },
-      { href: "/pengaturan", label: "Pengaturan", icon: "sliders" },
+      { href: "/aksesoris", label: "Pasang Aksesoris" },
+      { href: "/bahan", label: "Bahan per Pcs" },
+      { href: "/material", label: "Stok Material" },
+      { href: "/mutasi", label: "Mutasi Stok" },
+      { href: "/pengeluaran", label: "Pengeluaran" },
+      { href: "/mesin", label: "Mesin" },
+      { href: "/pengaturan", label: "Pengaturan" },
     ],
   },
 ];

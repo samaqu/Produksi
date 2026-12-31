@@ -57,21 +57,6 @@
   background: var(--ok);
 }
 
-.book {
-  align-self: flex-start;
-  min-width: min(100%, 760px);
-  max-width: 100%;
-}
-
-.book .grid {
-  max-height: max(320px, calc(100dvh - 344px));
-}
-
-.book tbody td,
-.book tbody th {
-  height: 34px;
-}
-
 .book tbody th.size {
   width: 56px;
   color: var(--ac);
@@ -83,8 +68,8 @@
 
 .size span {
   position: sticky;
-  top: 32px;
-  line-height: 34px;
+  top: var(--row);
+  line-height: var(--row);
 }
 
 .code {
@@ -122,7 +107,7 @@
 
 .field input {
   width: 130px;
-  height: 33px;
+  height: calc(var(--row) - 1px);
   padding: 0 12px;
   border: 0;
   color: inherit;
@@ -167,11 +152,6 @@
 }
 
 @media (max-width: 799px) {
-  .book {
-    align-self: stretch;
-    min-width: 0;
-  }
-
   .book .grid {
     max-height: max(360px, calc(100dvh - 420px));
   }
@@ -218,10 +198,5 @@
   .field input {
     height: 45px;
     font-size: 16px;
-  }
-
-  .tabs button {
-    flex: none;
-    padding: 0 14px;
   }
 }

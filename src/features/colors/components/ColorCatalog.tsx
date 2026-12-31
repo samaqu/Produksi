@@ -294,13 +294,14 @@ export function ColorCatalog({ data }: { data: ColorCatalogData }) {
         </div>
       </div>
 
+      <div className={styles.desktopOnly}>{tableTabs}</div>
+
       {view === "tabel" ? (
         <div className={styles.desktopOnly}>
           {filtered.length === 0 ? (
             empty
           ) : (
             <div className={styles.sheet}>
-              {tableTabs}
               <div
                 className={styles.gridHead}
                 style={{ gridTemplateColumns: template }}
@@ -362,13 +363,6 @@ export function ColorCatalog({ data }: { data: ColorCatalogData }) {
             empty
           ) : (
             <div className={styles.cardList}>
-              <Tabs
-                items={fabricTabs}
-                value={fabric}
-                onChange={setFabric}
-                ariaLabel="Jenis kain"
-                variant="plain"
-              />
               {data.fabrics.map((fabricItem) => {
                 const group = filtered.filter(
                   (color) => color.fabricId === fabricItem.id,

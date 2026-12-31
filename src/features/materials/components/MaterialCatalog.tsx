@@ -191,16 +191,18 @@ export function MaterialCatalog({ data }: { data: MaterialCatalogData }) {
         ))}
       </div>
 
+      <Tabs
+        className={styles.desktopTabs}
+        items={groupTabs}
+        value={group}
+        onChange={(value) => setGroup(value as GroupValue)}
+        ariaLabel="Jenis material"
+      />
+
       {visibleTypes.length === 0 && needle ? (
         empty
       ) : (
         <div className={styles.sheet}>
-          <Tabs
-            items={groupTabs}
-            value={group}
-            onChange={(value) => setGroup(value as GroupValue)}
-            ariaLabel="Jenis material"
-          />
           <div
             className={styles.gridHead}
             style={{ gridTemplateColumns: template }}

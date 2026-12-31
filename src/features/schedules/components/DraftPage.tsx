@@ -106,7 +106,7 @@ export function DraftPage({ data, canEdit }: { data: DraftData; canEdit: boolean
           )}
         </nav>
       </div>
-      <div className={`${styles.book} ${own.book}`} data-metric="mix">
+      <div className={`${styles.book} ${own.book}`}>
         <div className={`${styles.grid} ${own.grid}`} tabIndex={0} role="region" aria-label="Tabel input jadwal">
           <table>
             <thead>

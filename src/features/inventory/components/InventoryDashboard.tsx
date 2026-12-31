@@ -3,6 +3,7 @@
 import { Fragment, useState } from "react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, EmptyState, Note } from "@/components/ui/primitives";
+import { Tabs } from "@/components/ui/Tabs";
 import { estimateShirts } from "@/features/fabric/rules";
 import { formatQty } from "@/lib/format";
 import type { InventoryData } from "../queries";
@@ -60,12 +61,18 @@ export function InventoryDashboard({ data }: { data: InventoryData }) {
       <PageHeader title="Dashboard Stok" subtitle="Stok rak langsung dari office. Kain dan WIP dari catatan produksi." />
       {data.rackIssue ? <Note tone="warning">{data.rackIssue}</Note> : null}
       {controls}
+      <Tabs
+        ariaLabel="Pilih tampilan"
+        value={detail ? "size" : "ringkas"}
+        onChange={(value) => setDetail(value === "size")}
+        items={[{ value: "ringkas", label: "Ringkas" }, { value: "size", label: "Per size" }]}
+      />
       {filtered.length === 0 ? (
         <Card>
           <EmptyState title="Tidak ada stok yang cocok" description="Ubah pencarian atau pilih produk lain." />
         </Card>
       ) : (
-        <div className={styles.book} data-metric="mix">
+        <div className={styles.book}>
           <div className={styles.grid} tabIndex={0} role="region" aria-label="Tabel dashboard stok">
             <table>
               <thead>
@@ -156,21 +163,6 @@ export function InventoryDashboard({ data }: { data: InventoryData }) {
                 </tr>
               </tfoot>
             </table>
-          </div>
-          <div className={styles.sheets} role="group" aria-label="Pilih tampilan">
-            {[
-              { label: "Ringkas", value: false },
-              { label: "Per size", value: true },
-            ].map((sheet) => (
-              <button
-                key={sheet.label}
-                type="button"
-                aria-pressed={detail === sheet.value}
-                onClick={() => setDetail(sheet.value)}
-              >
-                {sheet.label}
-              </button>
-            ))}
           </div>
         </div>
       )}

@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { Note } from "@/components/ui/primitives";
+import { Tabs } from "@/components/ui/Tabs";
 import { yardsFor } from "@/features/fabric/rules";
 import styles from "@/features/inventory/components/sheet.module.css";
 import own from "@/features/sheets/components/plan.module.css";
-import { SizeTabs } from "@/features/sheets/components/SizeTabs";
 import { formatDateId, formatQty } from "@/lib/format";
 import { saveLineCheckbox, saveTailor } from "../actions";
 import type { PlanDetail, PlanLineView } from "../queries";
@@ -131,7 +131,17 @@ export function CutSheet({ plan, yards, canEdit }: { plan: PlanDetail; yards: Re
       {plan.plan.status === "draft" || plan.plan.status === "reserved" ? (
         <Note tone="info">Centang potong aktif setelah PO dimulai. Klik Proses PO untuk menyetujui dan memulai. Kain berkurang otomatis saat dicentang.</Note>
       ) : null}
-      <div className={`${styles.book} ${own.book}`} data-metric="mix">
+      <Tabs
+        ariaLabel="Pilih size"
+        value={tab}
+        onChange={setTab}
+        items={[
+          { value: "semua", label: "Semua", count: total },
+          ...bySize.map(([size, items]) => ({ value: size, label: size, count: pcs(items) })),
+          { value: "kain", label: "Kain per warna" },
+        ]}
+      />
+      <div className={`${styles.book} ${own.book}`}>
         <div className={`${styles.grid} ${own.grid}`} tabIndex={0} role="region" aria-label={`Jadwal ${plan.plan.poNumber}`}>
           {tab === "kain" ? (
             <FabricTable plan={plan} yards={yards} />
@@ -220,15 +230,6 @@ export function CutSheet({ plan, yards, canEdit }: { plan: PlanDetail; yards: Re
             </table>
           )}
         </div>
-        <SizeTabs
-          value={tab}
-          onChange={setTab}
-          items={[
-            { value: "semua", label: "Semua", count: total },
-            ...bySize.map(([size, items]) => ({ value: size, label: size, count: pcs(items) })),
-            { value: "kain", label: "Kain per warna" },
-          ]}
-        />
       </div>
       <datalist id="penjahit">{tailors.map((name) => <option key={name} value={name} />)}</datalist>
     </>

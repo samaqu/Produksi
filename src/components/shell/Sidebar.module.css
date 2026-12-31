@@ -19,14 +19,11 @@
   justify-content: center;
 }
 
-.side[data-collapsed="true"] .groupLabel {
-  font-size: 0;
-  padding: 0;
-  height: 1px;
-  background: rgba(255, 255, 255, 0.25);
-  margin: 10px 6px;
+.side[data-collapsed="true"] .chevron {
+  display: none;
 }
 
+.side[data-collapsed="true"] .group,
 .side[data-collapsed="true"] :global(.nav a) {
   justify-content: center;
   padding: 0;
@@ -74,14 +71,65 @@
   font-size: 13px;
 }
 
-.groupBlock {
+.group {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 14px;
+  color: #ffffff;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
 }
 
-.groupLabel {
-  display: block;
+.group:hover {
+  background: var(--ac2);
+}
+
+/* Kalau banyak kelompok terbuka, hanya daftar menu yang bergulir; akun tetap di bawah. */
+.side :global(.nav) {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.side :global(.nav > *) {
+  flex: none;
+}
+
+:global(.ui) .items a {
+  min-height: 38px;
+}
+
+/* Halaman yang dibuka ada di dalam kelompok yang sedang tertutup. */
+.group[data-current="true"] {
+  background: var(--ac2);
+}
+
+.chevron {
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  transition: transform 0.2s ease;
+}
+
+.group[aria-expanded="true"] .chevron {
+  transform: rotate(90deg);
+}
+
+.items:not([hidden]) {
+  display: grid;
+  gap: 2px;
+  margin: 2px 0 8px 20px;
+  padding-left: 9px;
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .logout {

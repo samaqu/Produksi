@@ -2,11 +2,6 @@
   width: 220px;
 }
 
-/* Tanpa pilihan PO di atasnya, jadi tabelnya boleh lebih tinggi. */
-.grid.grid {
-  max-height: max(320px, calc(100dvh - 280px));
-}
-
 .grid tbody th.fabric {
   width: auto;
   padding-inline: 12px;

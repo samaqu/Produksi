@@ -4,6 +4,7 @@ import { useState } from "react";
 import { SearchInput } from "@/components/ui/controls";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState, Note } from "@/components/ui/primitives";
+import { Tabs } from "@/components/ui/Tabs";
 import styles from "@/features/inventory/components/sheet.module.css";
 import { formatQty } from "@/lib/format";
 import type { Sheet, SheetColumn } from "../build";
@@ -23,7 +24,7 @@ function Value({ value, column }: { value: string | number; column: SheetColumn 
   return value === 0 ? <span className={styles.zero} aria-label="0">·</span> : formatQty(Math.round(value * 10) / 10);
 }
 
-/** Satu halaman = satu tab di sheet. Kalau isinya beberapa tabel, tiap tabel jadi lembar di bawah. */
+/** Satu halaman = satu tab di sheet. Kalau isinya beberapa tabel, tiap tabel jadi satu tab. */
 export function SheetView({
   title,
   subtitle,
@@ -53,7 +54,15 @@ export function SheetView({
         }
       />
       {warning ? <Note tone="warning">{warning}</Note> : null}
-      <div className={`${styles.book} ${own.fit}`} data-metric="mix">
+      {sheets.length > 1 ? (
+        <Tabs
+          ariaLabel="Pilih tabel"
+          value={sheet!.label}
+          onChange={(label) => setActive(sheets.findIndex((item) => item.label === label))}
+          items={sheets.map((item) => ({ value: item.label, label: item.label }))}
+        />
+      ) : null}
+      <div className={`${styles.book} ${own.fit}`}>
         <div className={`${styles.grid} ${own.grid}`} tabIndex={0} role="region" aria-label={`Tabel ${title}`}>
           {!sheet || rows.length === 0 ? (
             <EmptyState title={needle ? "Tidak ada yang cocok" : "Belum ada data"} />
@@ -104,15 +113,6 @@ export function SheetView({
             </table>
           )}
         </div>
-        {sheets.length > 1 ? (
-          <div className={`${styles.sheets} ${own.sheets}`} role="group" aria-label="Pilih lembar">
-            {sheets.map((item, index) => (
-              <button key={item.label} type="button" aria-pressed={index === active} onClick={() => setActive(index)}>
-                {item.label}
-              </button>
-            ))}
-          </div>
-        ) : null}
       </div>
     </>
   );

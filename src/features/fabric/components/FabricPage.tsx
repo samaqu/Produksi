@@ -4,9 +4,9 @@ import { useState } from "react";
 import { Button, SearchInput } from "@/components/ui/controls";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/primitives";
+import { Tabs } from "@/components/ui/Tabs";
 import styles from "@/features/inventory/components/sheet.module.css";
 import plan from "@/features/sheets/components/plan.module.css";
-import { SizeTabs } from "@/features/sheets/components/SizeTabs";
 import { formatDateId, formatQty } from "@/lib/format";
 import type { FabricData } from "../queries";
 import { YARDS_PER_SHIRT, estimateShirts } from "../rules";
@@ -175,7 +175,18 @@ export function FabricPage({ data, canEdit }: { data: FabricData; canEdit: boole
           </div>
         </div>
       </div>
-      <div className={`${styles.book} ${plan.book}`} data-metric="mix">
+      <Tabs
+        ariaLabel="Jenis kain"
+        value={tab}
+        onChange={setTab}
+        items={[
+          { value: "semua", label: "Semua", count: available.length },
+          ...fabrics.map(([code, items]) => ({ value: code, label: code, count: items.length })),
+          { value: "habis", label: "Habis", count: empty.length },
+          { value: "riwayat", label: "Riwayat" },
+        ]}
+      />
+      <div className={`${styles.book} ${plan.book}`}>
         <div className={`${styles.grid} ${plan.grid} ${own.grid}`} tabIndex={0} role="region" aria-label="Tabel stok kain">
           {tab === "riwayat" ? (
             history.length > 0 ? (
@@ -189,16 +200,6 @@ export function FabricPage({ data, canEdit }: { data: FabricData; canEdit: boole
             <EmptyState title="Tidak ada yang cocok" description="Coba kata lain, atau pilih lembar Semua." />
           )}
         </div>
-        <SizeTabs
-          value={tab}
-          onChange={setTab}
-          items={[
-            { value: "semua", label: "Semua", count: available.length },
-            ...fabrics.map(([code, items]) => ({ value: code, label: code, count: items.length })),
-            { value: "habis", label: "Habis", count: empty.length },
-            { value: "riwayat", label: "Riwayat" },
-          ]}
-        />
       </div>
       {drawer ? <FabricDrawer kind={drawer} stock={data.stock} onClose={() => setDrawer(null)} /> : null}
     </>

@@ -11,15 +11,6 @@
   min-height: 44px;
 }
 
-.book {
-  align-self: flex-start;
-  max-width: 100%;
-}
-
-.book .grid {
-  max-height: max(320px, calc(100dvh - 230px));
-}
-
 .drafts a {
   text-decoration: none;
 }
@@ -45,9 +36,10 @@
 
 .cell input {
   display: block;
-  width: 100%;
-  min-width: 42px;
-  height: 31px;
+  /* Lebar mengikuti kolom, bukan lebar bawaan kotak isian. */
+  width: 0;
+  min-width: 100%;
+  height: calc(var(--row) - 1px);
   padding: 0;
   border: 0;
   color: inherit;

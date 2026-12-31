@@ -35,7 +35,7 @@
 
 .gridHead {
   position: sticky;
-  top: -28px;
+  top: 0;
   z-index: 2;
   background: var(--sf2);
   border-bottom: 1px solid var(--ln2);
@@ -252,7 +252,8 @@
     width: 100%;
   }
 
-  .sheet {
+  .sheet,
+  .desktopTabs.desktopTabs {
     display: none;
   }
 

@@ -21,7 +21,7 @@
   display: grid;
   align-items: stretch;
   position: sticky;
-  top: -28px;
+  top: 0;
   z-index: 2;
   background: var(--sf2);
   border-bottom: 1px solid var(--ln2);

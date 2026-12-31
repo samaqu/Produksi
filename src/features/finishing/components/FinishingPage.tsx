@@ -4,9 +4,9 @@ import { Fragment, useState } from "react";
 import { Icon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, EmptyState } from "@/components/ui/primitives";
+import { Tabs } from "@/components/ui/Tabs";
 import styles from "@/features/inventory/components/sheet.module.css";
 import own from "@/features/sheets/components/plan.module.css";
-import { SizeTabs } from "@/features/sheets/components/SizeTabs";
 import { formatQty } from "@/lib/format";
 import type { FinishingGroup, FinishingLine, FinishingPlan } from "../queries";
 import { FinishDrawer } from "./FinishDrawer";
@@ -93,7 +93,16 @@ export function FinishingPage({ plans, canEdit }: { plans: FinishingPlan[]; canE
           ))}
         </div>
       </div>
-      <div className={`${styles.book} ${own.book} ${local.table}`} data-metric="mix">
+      <Tabs
+        ariaLabel="Pilih size"
+        value={size}
+        onChange={setSize}
+        items={[
+          { value: "semua", label: "Semua", count: total },
+          ...sizes.map((name) => ({ value: name, label: name, count: count(plan.groups.filter((group) => group.size === name), (line) => line.qty) })),
+        ]}
+      />
+      <div className={`${styles.book} ${own.book} ${local.table}`}>
         <div className={`${styles.grid} ${own.grid}`} tabIndex={0} role="region" aria-label={`Cek finishing ${plan.poNumber}`}>
           {groups.length === 0 ? (
             <EmptyState title={show === "belum" ? "Semua sudah masuk rak" : "Belum ada yang lengkap"} />
@@ -178,14 +187,6 @@ export function FinishingPage({ plans, canEdit }: { plans: FinishingPlan[]; canE
             </table>
           )}
         </div>
-        <SizeTabs
-          value={size}
-          onChange={setSize}
-          items={[
-            { value: "semua", label: "Semua", count: total },
-            ...sizes.map((name) => ({ value: name, label: name, count: count(plan.groups.filter((group) => group.size === name), (line) => line.qty) })),
-          ]}
-        />
       </div>
       <details className={own.sop}>
         <summary>SOP turun ke rak</summary>

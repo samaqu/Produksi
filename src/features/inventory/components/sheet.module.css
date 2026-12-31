@@ -1,37 +1,15 @@
+/* Gaya tabel sama dengan Stok Material. */
 .book {
-  --line: #d6dbe1;
-  --head: #d5ead9;
-  --tint: #edf7ef;
-  --mark: #1e7a3c;
+  --row: 40px;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  border: 1px solid #c7cdd4;
-  border-radius: 8px;
-  background: #ffffff;
-}
-
-.book[data-metric="wip"] {
-  --head: #fbe3bd;
-  --tint: #fef6e7;
-  --mark: #a35a00;
-}
-
-.book[data-metric="mix"] {
-  --head: #e6eaef;
-  --mark: var(--ac);
-}
-
-.book[data-metric="all"] {
-  --head: #cfe2f6;
-  --tint: #edf4fc;
-  --mark: var(--ac);
-}
-
-/* Tabel bergulir sendiri, supaya judul, total, dan warna tetap terlihat. */
-.grid {
-  max-height: max(380px, calc(100dvh - 232px));
-  overflow: auto;
+  /* clip, bukan hidden: judul dan total harus menempel ke halaman, bukan ke kotak ini. */
+  overflow: clip;
+  min-width: min-content;
+  border: 1px solid var(--ln);
+  border-radius: var(--r);
+  background: var(--sf);
+  box-shadow: var(--sh);
 }
 
 .grid:focus-visible {
@@ -43,16 +21,16 @@
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 14px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
 .grid th,
 .grid td {
-  height: 32px;
+  height: var(--row);
   padding: 0 12px;
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--ln);
+  border-bottom: 1px solid var(--ln);
   background: #ffffff;
   font-weight: 400;
   text-align: left;
@@ -67,7 +45,10 @@
   position: sticky;
   top: 0;
   z-index: 2;
-  background: var(--head);
+  border-bottom-color: var(--ln2);
+  color: var(--ink3);
+  background: var(--sf2);
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -76,9 +57,9 @@
   position: sticky;
   bottom: 0;
   z-index: 2;
-  border-top: 2px solid #9aa5b1;
+  border-top: 1px solid var(--ln2);
   border-bottom: 0;
-  background: #f3f5f7;
+  background: var(--sf2);
   font-weight: 700;
 }
 
@@ -89,11 +70,10 @@
 }
 
 .grid .zero {
-  color: #9aa5b1;
+  color: var(--ink3);
 }
 
 .grid .sum {
-  background: var(--tint);
   font-weight: 700;
 }
 
@@ -101,7 +81,6 @@
   position: sticky;
   left: 0;
   z-index: 1;
-  border-right: 2px solid #c7cdd4;
   font-weight: 600;
 }
 
@@ -113,11 +92,11 @@
 /* Garis lebih tegas di antara warna. */
 .grid tbody tr:last-child > *,
 .grid tbody [rowspan] {
-  border-bottom-color: #aab4bf;
+  border-bottom-color: var(--ln2);
 }
 
 .grid tbody tr:hover > td {
-  background: #eef4fb;
+  background: #f4f7fb;
 }
 
 .short {
@@ -134,37 +113,21 @@
   vertical-align: -2px;
 }
 
-/* Kelompok kolom di Dashboard Stok, warnanya sama dengan sheet asli. */
+/* Warna tulisan judul membedakan kelompok kolom: kain, rak, WIP, gabungan. */
 .grid thead .kain {
-  background: #fbeeb8;
+  color: #7a5600;
 }
 
 .grid thead .rak {
-  background: #d5ead9;
+  color: var(--ok);
 }
 
 .grid thead .wip {
-  background: #fbe3bd;
+  color: #a34700;
 }
 
 .grid thead .gabung {
-  background: #cfe2f6;
-}
-
-.grid tbody .kain {
-  background: #fefaea;
-}
-
-.grid tbody .rak {
-  background: #edf7ef;
-}
-
-.grid tbody .wip {
-  background: #fef6e7;
-}
-
-.grid tbody .gabung {
-  background: #edf4fc;
+  color: var(--ac2);
 }
 
 .grid .strong {
@@ -172,59 +135,19 @@
 }
 
 .grid thead .second > * {
-  top: 32px;
+  top: var(--row);
 }
 
-/* Tab lembar di bawah */
-.sheets {
-  display: flex;
-  overflow-x: auto;
-  border-top: 1px solid #c7cdd4;
-  background: #f3f5f7;
-}
-
-.sheets button {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 42px;
-  padding: 0 18px;
-  border: 0;
-  border-right: 1px solid var(--line);
-  border-bottom: 3px solid transparent;
-  color: var(--ink2);
-  background: transparent;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.sheets button:hover {
-  background: #e8ecf0;
-}
-
-.sheets button[aria-pressed="true"] {
-  border-bottom-color: var(--mark);
-  color: var(--mark);
-  background: #ffffff;
-  font-weight: 700;
-}
-
-.sheets button:focus-visible {
-  outline: 2px solid var(--ac);
-  outline-offset: -2px;
-}
-
-.sheets span {
-  color: var(--ink3);
-  font-weight: 500;
-}
-
+/* Di HP tabel bergulir sendiri, karena bisa lebih lebar dari layar. */
 @media (max-width: 799px) {
+  .book {
+    --row: 32px;
+    min-width: 0;
+  }
+
   .grid {
     max-height: max(300px, calc(100dvh - 480px));
+    overflow: auto;
   }
 
   .grid .wide,
@@ -258,12 +181,5 @@
 
   .swatch {
     margin-right: 6px;
-  }
-
-  .sheets button {
-    flex: 1;
-    justify-content: center;
-    padding: 0 8px;
-    font-size: 13px;
   }
 }

@@ -138,16 +138,17 @@ export function BomPage({ data }: { data: BomData }) {
 
       {pageError ? <Note tone="danger">{pageError}</Note> : null}
 
+      <Tabs
+        items={productTabs}
+        value={productId}
+        onChange={(value) => {
+          setProductId(value);
+          setCellEdit(null);
+        }}
+        ariaLabel="Jenis produk"
+      />
+
       <section className={`card ${styles.tabsCard}`}>
-        <Tabs
-          items={productTabs}
-          value={productId}
-          onChange={(value) => {
-            setProductId(value);
-            setCellEdit(null);
-          }}
-          ariaLabel="Jenis produk"
-        />
         <div className={styles.sectionHead}>
           <h2 className="h2">Series {product?.name ?? ""}</h2>
           <p className="sub">

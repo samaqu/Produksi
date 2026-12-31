@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import styles from "./Tabs.module.css";
+import { formatQty } from "@/lib/format";
 
 export type TabItem = {
   value: string;
@@ -14,25 +14,17 @@ export function Tabs({
   value,
   onChange,
   ariaLabel,
-  variant = "attached",
   className,
 }: {
   items: TabItem[];
   value: string;
   onChange: (value: string) => void;
   ariaLabel: string;
-  variant?: "attached" | "plain";
   className?: string;
 }) {
   return (
     <div
-      className={[
-        "tabs",
-        variant === "plain" ? styles.plain : "",
-        className ?? "",
-      ]
-        .filter(Boolean)
-        .join(" ")}
+      className={`tabs ${className ?? ""}`}
       role="tablist"
       aria-label={ariaLabel}
     >
@@ -46,7 +38,7 @@ export function Tabs({
           onClick={() => onChange(item.value)}
         >
           {item.label}
-          {item.count !== undefined ? <span className="n">{item.count}</span> : null}
+          {item.count !== undefined ? <span className="n">{formatQty(item.count)}</span> : null}
         </button>
       ))}
     </div>

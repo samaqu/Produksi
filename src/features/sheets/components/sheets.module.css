@@ -1,34 +1,13 @@
-/* Tabel selebar isinya, supaya kolomnya tidak berjauhan. */
-.fit {
-  align-self: flex-start;
-  min-width: min(100%, 560px);
-  max-width: 100%;
-}
-
-.fit .grid {
-  max-height: max(300px, calc(100dvh - 182px));
-}
-
 .search {
   width: 260px;
 }
 
 @media (max-width: 799px) {
-  .fit {
-    align-self: stretch;
-    min-width: 0;
-  }
-
   .fit .grid {
     max-height: max(320px, calc(100dvh - 380px));
   }
 
   .search {
     width: 100%;
-  }
-
-  .sheets button {
-    flex: none;
-    padding: 0 14px;
   }
 }
