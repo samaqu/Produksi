@@ -12,3 +12,12 @@
     transform: rotate(3deg);
   }
 }
+
+.robes > g > path {
+  transform-origin: 0 0;
+  transition: transform 0.5s ease;
+}
+
+.robes > g:hover > path {
+  transform: rotate(-9deg);
+}

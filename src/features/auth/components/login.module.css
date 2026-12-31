@@ -1,53 +1,274 @@
 .page {
-  min-height: 100dvh;
-  display: grid;
-  grid-template-rows: minmax(270px, 38dvh) 1fr;
-  padding: 12px;
-  background: var(--bg);
-}
-
-.hero {
+  --px: 0;
+  --py: 0;
+  --sea: #11508d;
+  --cloud: #6ba4d8;
+  --cloud-near: #efe8de;
   position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
   overflow: hidden;
-  border-radius: 24px;
-  color: #ffffff;
-  background: var(--ac);
+  background: var(--sf);
 }
 
+.page[data-mood="pagi"] {
+  --sea: #2f74b5;
+  --cloud: #ffffff;
+  --cloud-near: #fff6e6;
+}
+
+.page[data-mood="sore"] {
+  --sea: #1a4a80;
+  --cloud: #f0b49c;
+  --cloud-near: #fbe0cc;
+  --scene-wall: #fff3e8;
+  --scene-wall-shade: #f0d3c0;
+  --scene-land: #d6b79f;
+  --scene-window: #f3c969;
+}
+
+.page[data-mood="malam"] {
+  --sea: #0a2a50;
+  --cloud: #1f4d80;
+  --cloud-near: #2f6299;
+  --scene-wall: #c4d3e5;
+  --scene-wall-shade: #9fb4cd;
+  --scene-land: #6f829b;
+  --scene-window: #ffd873;
+}
+
+/* Pemandangan */
+.stage {
+  position: absolute;
+  inset: 0 0 auto;
+  height: max(300px, 44dvh);
+  overflow: hidden;
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.sky[data-on="true"] {
+  opacity: 1;
+}
+
+.pagi {
+  background: linear-gradient(#2272bf, #a9cfee 78%);
+}
+
+.siang {
+  background: linear-gradient(#1664b0, #3f86c8 78%);
+}
+
+.sore {
+  background: linear-gradient(#17508f, #b8707c 58%, #f0a981 80%);
+}
+
+.malam {
+  background: linear-gradient(#071a33, #134a82 80%);
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.page[data-mood="malam"] .stars {
+  opacity: 1;
+}
+
+.stars i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffffff;
+  animation: twinkle 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+  to {
+    opacity: 0.25;
+  }
+}
+
+.orb {
+  --size: clamp(76px, 11vw, 168px);
+  position: absolute;
+  left: 52%;
+  top: 30%;
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #d21624;
+  cursor: pointer;
+  translate: calc(var(--px) * -10px) calc(var(--py) * -8px);
+  transition:
+    left 0.9s ease,
+    top 0.9s ease,
+    background 0.9s ease,
+    box-shadow 0.9s ease,
+    translate 0.4s ease-out,
+    scale 0.25s ease;
+}
+
+.orb:hover {
+  scale: 1.06;
+}
+
+.orb:active {
+  scale: 0.96;
+}
+
+.page .orb:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 4px;
+}
+
+.page[data-mood="pagi"] .orb {
+  left: 40%;
+  top: 40%;
+  background: #ffd873;
+}
+
+.page[data-mood="siang"] .orb {
+  top: 16%;
+}
+
+.page[data-mood="sore"] .orb {
+  left: 47%;
+  top: 48%;
+}
+
+.page[data-mood="malam"] .orb {
+  left: 50%;
+  top: 14%;
+  background: transparent;
+  box-shadow: inset calc(var(--size) * -0.2) calc(var(--size) * -0.06) 0 0 #f5ead2;
+}
+
+.clouds,
+.land {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+.clouds {
+  top: 0;
+  height: 60%;
+}
+
+.clouds path,
+.clouds rect,
+.clouds circle {
+  transition: fill 0.9s ease;
+}
+
+.land {
+  bottom: 16px;
+  height: 78%;
+  overflow: visible;
+}
+
+.land :is(path, rect, circle) {
+  transition: fill 0.9s ease;
+}
+
+.near {
+  pointer-events: auto;
+}
+
+.cloudSlow,
+.cloudFast,
+.far,
+.near {
+  transition: transform 0.4s ease-out;
+}
+
+.cloudSlow {
+  transform: translate(calc(var(--px) * -14px), calc(var(--py) * -6px));
+}
+
+.cloudFast {
+  transform: translate(calc(var(--px) * -30px), calc(var(--py) * -10px));
+}
+
+.far {
+  transform: translate(calc(var(--px) * -8px), 0);
+}
+
+/* Ke kiri dan bawah saja, supaya tepi gambar tidak pernah terlihat. */
+.near {
+  transform: translate(calc((var(--px) + 1) * -9px), calc((var(--py) + 1) * 4px));
+}
+
+.waves {
+  fill: none;
+  stroke: #6ba4d8;
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.7;
+  animation: drift 5s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(26px);
+  }
+}
+
+.sail {
+  transition: transform 1.3s cubic-bezier(0.35, 0, 0.2, 1);
+}
+
+/* Sapaan */
 .greeting {
   position: relative;
-  z-index: 1;
-  padding: 22px 24px;
+  padding: 26px 24px 0;
+  color: #ffffff;
+  pointer-events: none;
 }
 
 .hello {
-  font-size: 26px;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  font-size: clamp(28px, 4.2vw, 64px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
 }
 
 .motto {
-  margin-top: 6px !important;
-  font-size: 15px;
+  margin-top: 8px !important;
+  font-size: clamp(15px, 1.3vw, 20px);
 }
 
-.scene {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  display: block;
-  width: 100%;
-  max-width: 460px;
-}
-
+/* Form */
 .panel {
+  position: relative;
+  flex: 1;
+  margin-top: calc(max(300px, 44dvh) - 118px);
+  border-radius: 28px 28px 0 0;
+  background: var(--sf);
+}
+
+.card {
   display: flex;
   flex-direction: column;
+  gap: 16px;
   width: 100%;
-  max-width: 440px;
+  max-width: 480px;
   margin: 0 auto;
-  padding: 24px 12px;
+  padding: 24px 24px 28px;
 }
 
 .brand {
@@ -61,7 +282,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: 13px;
   color: #ffffff;
   background: var(--rd);
   font-size: 21px;
@@ -75,93 +296,130 @@
 }
 
 .title {
-  margin-top: 22px !important;
   font-size: 25px;
   font-weight: 700;
   line-height: 1.2;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-top: 20px;
-}
-
 /* 16px mencegah iPhone memperbesar layar saat kolom diketuk. */
-.form :global(.in) {
-  height: 50px;
+.card :global(.in) {
+  height: 52px;
   padding: 0 16px;
+  border-color: transparent;
   border-radius: 14px;
+  background: #f1f4f8;
+  box-shadow: inset 0 0 0 1px #8794a3;
   font-size: 16px;
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.form button[type="submit"] {
-  margin-top: 6px;
+.card :global(.in):hover {
+  background: #e9eef5;
+}
+
+.card :global(.in):focus {
+  outline: none;
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 2px var(--ac),
+    0 0 0 4px var(--acs);
+}
+
+.card button[type="submit"] {
+  margin-top: 4px;
+  transition:
+    background 0.2s ease,
+    scale 0.15s ease;
+}
+
+.card button[type="submit"]:active {
+  scale: 0.98;
 }
 
 .password {
   position: relative;
 }
 
-.form .password :global(.in) {
+.card .password :global(.in) {
   padding-right: 54px;
 }
 
 .reveal {
   position: absolute;
   top: 50%;
-  right: 7px;
+  right: 8px;
   transform: translateY(-50%);
 }
 
 .help {
-  margin-top: 18px !important;
   color: var(--ink3);
   font-size: 13px;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 860px) {
   .page {
-    grid-template-rows: none;
-    grid-template-columns: minmax(0, 1.4fr) minmax(400px, 1fr);
-    padding: 20px;
+    display: grid;
+    grid-template-columns: 1fr clamp(380px, 32vw, 460px);
+    align-items: center;
+    padding: 24px clamp(24px, 5vw, 96px) 24px 0;
   }
 
-  .hero {
-    border-radius: 32px;
+  .stage {
+    height: 100%;
+  }
+
+  .land {
+    bottom: 0;
+    height: 100%;
   }
 
   .greeting {
-    padding: 44px 48px;
-  }
-
-  .hello {
-    font-size: 42px;
-  }
-
-  .motto {
-    margin-top: 10px !important;
-    font-size: 18px;
-  }
-
-  .scene {
-    max-width: none;
+    align-self: start;
+    padding: clamp(16px, 4vh, 48px) 0 0 clamp(32px, 4.5vw, 88px);
   }
 
   .panel {
-    justify-content: center;
+    flex: none;
+    margin: 0;
+    border-radius: 30px;
+    box-shadow: 0 24px 60px rgba(7, 26, 51, 0.28);
+  }
+
+  .card {
+    gap: 18px;
+    padding: 34px 34px 30px;
   }
 
   .title {
-    margin-top: 32px !important;
-    font-size: 30px;
+    margin-top: 6px !important;
+    font-size: 29px;
+  }
+}
+
+/* Layar pendek, misalnya HP dimiringkan. */
+@media (min-width: 860px) and (max-height: 600px) {
+  .card {
+    gap: 12px;
+    padding: 22px 28px;
   }
 
-  .form {
-    gap: 18px;
-    margin-top: 26px;
+  .title {
+    font-size: 23px;
+  }
+}
+
+/* Laptop kecil: perkecil pemandangan supaya bulan dan perahu tidak tertutup kartu. */
+@media (min-width: 860px) and (max-width: 1180px) {
+  .sail {
+    translate: -85px 0;
+  }
+
+  .page[data-mood] .orb {
+    --size: 92px;
+    left: 38%;
   }
 }

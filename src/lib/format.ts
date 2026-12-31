@@ -33,13 +33,19 @@ export function formatDateId(value: string | Date): string {
   }).format(date);
 }
 
-/** Sapaan menurut jam WIB, bukan jam server. */
-export function greeting(): string {
+export type DayPeriod = "pagi" | "siang" | "sore" | "malam";
+
+/** Bagian hari menurut jam WIB, bukan jam server. */
+export function dayPeriod(now = new Date()): DayPeriod {
   const hour = Number(
-    new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Asia/Jakarta" }).format(new Date()),
+    new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Asia/Jakarta" }).format(now),
   );
-  if (hour >= 4 && hour < 11) return "Selamat Pagi";
-  if (hour >= 11 && hour < 15) return "Selamat Siang";
-  if (hour >= 15 && hour < 18) return "Selamat Sore";
-  return "Selamat Malam";
+  if (hour >= 4 && hour < 11) return "pagi";
+  if (hour >= 11 && hour < 15) return "siang";
+  if (hour >= 15 && hour < 18) return "sore";
+  return "malam";
+}
+
+export function greeting(period = dayPeriod()): string {
+  return { pagi: "Selamat Pagi", siang: "Selamat Siang", sore: "Selamat Sore", malam: "Selamat Malam" }[period];
 }
