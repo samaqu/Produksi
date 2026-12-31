@@ -65,6 +65,15 @@ export const fabricTypes = pgTable("fabric_types", {
   active: boolean("active").notNull().default(true),
 });
 
+/** Spek per kode kain. Terpisah dari fabric_types karena A-02 (a) dan (b) berbagi satu spek. */
+export const fabricSpecs = pgTable("fabric_specs", {
+  code: text("code").primaryKey(),
+  status: text("status"),
+  gsm: text("gsm"),
+  composition: text("composition"),
+  startingPrice: integer("starting_price"),
+});
+
 export const colors = pgTable("colors", {
   id: uuid("id").primaryKey().defaultRandom(),
   fabricTypeId: uuid("fabric_type_id")

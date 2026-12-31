@@ -3,7 +3,7 @@ import { SchedulePage } from "@/features/schedules/components/SchedulePage";
 import { getScheduleData } from "@/features/schedules/queries";
 import { requireUser } from "@/features/auth/session";
 
-export const metadata: Metadata = { title: "Jadwal Produksi" };
+export const metadata: Metadata = { title: "Jadwal Cetak" };
 export const dynamic = "force-dynamic";
 
 export default async function JadwalRoute() {

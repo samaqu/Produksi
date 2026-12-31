@@ -1,0 +1,88 @@
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.drafts {
+  flex: 1 1 240px;
+  align-items: center;
+  min-height: 44px;
+}
+
+.book {
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+.book .grid {
+  max-height: max(320px, calc(100dvh - 230px));
+}
+
+.drafts a {
+  text-decoration: none;
+}
+
+.book th,
+.book td {
+  padding-inline: 8px;
+}
+
+.book th.size,
+.book td.size {
+  min-width: 42px;
+  padding: 0;
+}
+
+.code {
+  display: block;
+  margin: 2px 0 0 23px;
+  color: var(--ink3);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.cell input {
+  display: block;
+  width: 100%;
+  min-width: 42px;
+  height: 31px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.cell input:hover {
+  background: #eef4fb;
+}
+
+.cell input:focus {
+  outline: 2px solid var(--ac);
+  outline-offset: -2px;
+}
+
+@media (max-width: 799px) {
+  .book tbody th {
+    max-width: 124px;
+  }
+
+  .top > * {
+    flex: 1 1 140px;
+  }
+
+  .book .grid {
+    max-height: max(340px, calc(100dvh - 440px));
+  }
+
+  /* 16px supaya iPhone tidak memperbesar layar saat kotak diketuk. */
+  .cell input {
+    height: 39px;
+    font-size: 16px;
+  }
+}

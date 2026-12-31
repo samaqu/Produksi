@@ -2,8 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { Button, ButtonLink, SearchInput } from "@/components/ui/controls";
-import { MobileSectionNav } from "@/components/shell/MobileSectionNav";
-import { STOCK_SECTIONS } from "@/components/shell/stock-sections";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Icon } from "@/components/ui/icons";
 import {
@@ -175,9 +173,7 @@ export function ColorCatalog({ data }: { data: ColorCatalogData }) {
   return (
     <>
       <PageHeader
-        title="Katalog Warna"
-        mobileTitle="Stok"
-        mobileSubtitle={null}
+        title="Komponen"
         subtitle="Daftar kain SAMAQU dan kode pasangannya. Klik baris untuk lihat detail."
         actions={
           <Button
@@ -190,11 +186,6 @@ export function ColorCatalog({ data }: { data: ColorCatalogData }) {
         }
       />
 
-      <MobileSectionNav
-        items={STOCK_SECTIONS}
-        current="warna"
-        ariaLabel="Jenis stok"
-      />
 
       <div className={styles.toolbar}>
         <SearchInput

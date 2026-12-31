@@ -177,7 +177,7 @@ export function MaterialDetailDrawer({
             ) : (
               <p className="sub">
                 Belum ada kode pengganti. Kalau habis, produksi yang butuh kode
-                ini tertahan. Pengganti bisa diatur di Katalog Warna.
+                ini tertahan. Pengganti bisa diatur di Komponen.
               </p>
             )}
           </div>

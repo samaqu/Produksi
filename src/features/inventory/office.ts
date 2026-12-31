@@ -14,7 +14,7 @@ export type OfficeVariant = {
 
 export type RackRow = { seriesId: string; colorId: string; size: string; qty: number };
 
-/** Ejaan di office yang berbeda dengan Katalog Warna. */
+/** Ejaan di office yang berbeda dengan Komponen. */
 const SPELLING: Record<string, string> = {
   "coffe bean": "coffee bean",
   "dark chocolate": "dark choco",

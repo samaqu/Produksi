@@ -62,7 +62,7 @@ export async function saveSlot(input: unknown): Promise<ActionResult> {
           return {
             ok: false,
             error:
-              "Slot ini sudah punya kode pasangan. Kosongkan pasangan di Katalog Warna dulu sebelum mengganti jenis material.",
+              "Slot ini sudah punya kode pasangan. Kosongkan pasangan di Komponen dulu sebelum mengganti jenis material.",
           };
         }
       }

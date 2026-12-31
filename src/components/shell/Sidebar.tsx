@@ -4,58 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/controls";
-import { Icon, type IconName } from "@/components/ui/icons";
+import { Icon } from "@/components/ui/icons";
 import { logout } from "@/features/auth/actions";
 import type { CurrentUser } from "@/features/auth/current-user";
+import { MENU, isActive } from "./menu";
 import styles from "./Sidebar.module.css";
-
-type NavItem = { href: string; label: string; icon: IconName };
-type NavGroup = { label: string; items: NavItem[] };
-
-const groups: NavGroup[] = [
-  {
-    label: "Stok baju",
-    items: [
-      { href: "/", label: "Beranda", icon: "home" },
-      { href: "/stok", label: "Dashboard Stok", icon: "package" },
-      { href: "/stok-size", label: "Stok per Size", icon: "scale" },
-    ],
-  },
-  {
-    label: "Produksi",
-    items: [
-      { href: "/jadwal", label: "Jadwal Produksi", icon: "calendar" },
-      { href: "/finishing", label: "Cek Finishing", icon: "check-circle" },
-      { href: "/aksesoris", label: "Pasang Aksesoris", icon: "ring" },
-      { href: "/bahan", label: "Bahan per Pcs", icon: "flask" },
-    ],
-  },
-  {
-    label: "Kain dan komponen",
-    items: [
-      { href: "/kain", label: "Stok Kain", icon: "tag" },
-      { href: "/warna", label: "Katalog Warna", icon: "grid" },
-      { href: "/material", label: "Stok Material", icon: "box" },
-      { href: "/mutasi", label: "Mutasi Stok", icon: "swap" },
-    ],
-  },
-  {
-    label: "Biaya produksi",
-    items: [
-      { href: "/pengeluaran", label: "Pengeluaran", icon: "receipt" },
-      { href: "/mesin", label: "Mesin", icon: "wrench" },
-    ],
-  },
-  {
-    label: "Lainnya",
-    items: [{ href: "/pengaturan", label: "Pengaturan", icon: "sliders" }],
-  },
-];
-
-function isActive(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/";
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
 
 export function Sidebar({ user }: { user: CurrentUser }) {
   const pathname = usePathname();
@@ -87,7 +40,7 @@ export function Sidebar({ user }: { user: CurrentUser }) {
       </div>
 
       <nav className="nav" aria-label="Menu utama">
-        {groups.map((group) => (
+        {MENU.map((group) => (
           <div key={group.label} className={styles.groupBlock}>
             <span className={`grp ${styles.groupLabel}`}>{group.label}</span>
             {group.items.map((item) => {

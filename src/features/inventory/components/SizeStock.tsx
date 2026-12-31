@@ -1,8 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { MobileSectionNav } from "@/components/shell/MobileSectionNav";
-import { STOCK_SECTIONS } from "@/components/shell/stock-sections";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, EmptyState, Note } from "@/components/ui/primitives";
 import { formatQty } from "@/lib/format";
@@ -42,7 +40,6 @@ export function SizeStock({ data }: { data: InventoryData }) {
   return (
     <>
       <PageHeader title="Stok per Size" subtitle="Stok rak langsung dari office. Ganti tab di bawah tabel untuk lihat WIP." />
-      <MobileSectionNav items={STOCK_SECTIONS} current="size" ariaLabel="Bagian stok" />
       {data.rackIssue ? <Note tone="warning">{data.rackIssue}</Note> : null}
       {controls}
       {filtered.length === 0 ? (

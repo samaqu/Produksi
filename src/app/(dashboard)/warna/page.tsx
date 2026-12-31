@@ -3,7 +3,7 @@ import { ColorCatalog } from "@/features/colors/components/ColorCatalog";
 import { getColorCatalog } from "@/features/colors/queries";
 import { requireUser } from "@/features/auth/session";
 
-export const metadata: Metadata = { title: "Katalog Warna" };
+export const metadata: Metadata = { title: "Komponen" };
 export const dynamic = "force-dynamic";
 
 export default async function WarnaPage() {

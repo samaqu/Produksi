@@ -16,3 +16,16 @@ export const fabricMovementSchema = z.object({
   rolls: z.coerce.number("Roll harus angka").int("Roll harus angka bulat").min(0).max(1_000),
   note: z.string().trim().max(200).optional(),
 });
+
+const YARDS_PER_KOKO = 1.7;
+
+/** Kain yang dibutuhkan untuk memotong sejumlah baju. */
+export function yardsFor(product: string, qty: number): number {
+  return qty * (product === "Koko" ? YARDS_PER_KOKO : YARDS_PER_SHIRT);
+}
+
+/** Isi roll dalam yard. Roll yang tercatat per baju ditaksir memakai rata-rata pemakaian kain. */
+export function rollYards(amount: number, unit: "yard" | "meter" | "pcs"): number {
+  if (unit === "yard") return amount;
+  return unit === "meter" ? amount * 1.1 : amount * YARDS_PER_SHIRT;
+}

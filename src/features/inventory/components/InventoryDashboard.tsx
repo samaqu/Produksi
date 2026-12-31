@@ -1,8 +1,6 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import { MobileSectionNav } from "@/components/shell/MobileSectionNav";
-import { STOCK_SECTIONS } from "@/components/shell/stock-sections";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, EmptyState, Note } from "@/components/ui/primitives";
 import { estimateShirts } from "@/features/fabric/rules";
@@ -60,7 +58,6 @@ export function InventoryDashboard({ data }: { data: InventoryData }) {
   return (
     <>
       <PageHeader title="Dashboard Stok" subtitle="Stok rak langsung dari office. Kain dan WIP dari catatan produksi." />
-      <MobileSectionNav items={STOCK_SECTIONS} current="stok" ariaLabel="Bagian stok" />
       {data.rackIssue ? <Note tone="warning">{data.rackIssue}</Note> : null}
       {controls}
       {filtered.length === 0 ? (

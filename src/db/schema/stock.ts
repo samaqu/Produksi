@@ -8,6 +8,7 @@ import {
   pgView,
   text,
   timestamp,
+  unique,
   uuid,
 } from "drizzle-orm/pg-core";
 import { colors, materials, users } from "./master";
@@ -118,6 +119,26 @@ export const fabricMovements = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [check("fabric_movements_kind_check", sql`${table.kind} in ('opening','in','out')`)],
+);
+
+/** Rincian isi tiap roll seperti tertulis di kertasnya. Sisa kain tetap dihitung dari fabric_movements. */
+export const fabricRolls = pgTable(
+  "fabric_rolls",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    colorId: uuid("color_id")
+      .notNull()
+      .references(() => colors.id, { onDelete: "restrict" }),
+    rollNo: integer("roll_no").notNull(),
+    amount: numeric("amount", { precision: 10, scale: 2, mode: "number" }).notNull(),
+    unit: text("unit").$type<"yard" | "meter" | "pcs">().notNull(),
+    receivedAt: date("received_at", { mode: "string" }).notNull(),
+    source: text("source"),
+  },
+  (table) => [
+    unique("fabric_rolls_color_roll_unique").on(table.colorId, table.rollNo),
+    check("fabric_rolls_unit_check", sql`${table.unit} in ('yard','meter','pcs')`),
+  ],
 );
 
 export const accessoryAssemblies = pgTable("accessory_assemblies", {

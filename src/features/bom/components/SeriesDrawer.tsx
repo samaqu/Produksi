@@ -200,7 +200,7 @@ export function SeriesDrawer({
           </div>
 
           <p className="sub">
-            Series turunan tidak muncul di Jadwal Produksi. Aksesorisnya
+            Series turunan tidak muncul di Jadwal Cetak. Aksesorisnya
             terpotong saat dicatat di Pasang Aksesoris.
           </p>
         </div>

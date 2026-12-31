@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
-import { Button } from "@/components/ui/controls";
+import { Button, ButtonLink } from "@/components/ui/controls";
 import { Icon } from "@/components/ui/icons";
 import { Drawer } from "@/components/ui/Drawer";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -196,12 +196,12 @@ export function SchedulePage({ data }: { data: ScheduleData }) {
   return (
     <>
       <PageHeader
-        title="Jadwal Produksi"
+        title="Jadwal Cetak"
         subtitle="Satu jadwal = satu PO. Klik PO untuk lihat lembar potong per size dan kebutuhan bahannya."
         actions={
-          <Button variant="primary" icon="plus" onClick={() => setSelectedId(null)}>
+          <ButtonLink variant="primary" icon="plus" href="/input-jadwal?po=baru">
             Buat jadwal
-          </Button>
+          </ButtonLink>
         }
       />
 
@@ -269,7 +269,7 @@ export function SchedulePage({ data }: { data: ScheduleData }) {
                 </span>
                 <span>
                   {isActive ? (
-                    <span className="b b-nt">Cukup</span>
+                    <span className="b b-nt">Belum dihitung</span>
                   ) : (
                     <span className="b b-nt">—</span>
                   )}
@@ -712,13 +712,13 @@ function PlanDetailDrawer({
         <div className="col pad" style={{ gap: 12, paddingTop: 12 }}>
           <Note tone="info">
             Jumlah tiap baris × Bahan per Pcs produknya, digabung per kode dari
-            Katalog Warna.
+            Komponen.
           </Note>
           <div>
             <h3 className="h3">Bahan yang dibutuhkan</h3>
             <p className="sub">
               Jumlah tiap baris × Bahan per Pcs produknya, digabung per kode dari
-              Katalog Warna.
+              Komponen.
             </p>
           </div>
           <div className={styles.kbWrap}>

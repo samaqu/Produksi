@@ -124,7 +124,7 @@ export function BomPage({ data }: { data: BomData }) {
     <>
       <PageHeader
         title="Bahan per Pcs"
-        subtitle="Bahan yang habis untuk 1 baju, per series. Jadwal Produksi memakai angka ini untuk menghitung kebutuhan bahan."
+        subtitle="Bahan yang habis untuk 1 baju, per series. Jadwal Cetak memakai angka ini untuk menghitung kebutuhan bahan."
         actions={
           <Button
             variant="primary"

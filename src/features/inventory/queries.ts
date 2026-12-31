@@ -163,7 +163,7 @@ export async function getInventory(): Promise<InventoryData> {
     rackIssue: !office
       ? "Stok office sedang tidak bisa dibaca, jadi angka rak kosong. Coba muat ulang sebentar lagi."
       : unmatched.length > 0
-        ? `Belum terhitung karena warnanya belum ada di Katalog Warna: ${unmatched.map((item) => `${item.name} (${item.qty} pcs)`).join(", ")}.`
+        ? `Belum terhitung karena warnanya belum ada di Komponen: ${unmatched.map((item) => `${item.name} (${item.qty} pcs)`).join(", ")}.`
         : null,
   };
 }

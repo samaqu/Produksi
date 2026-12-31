@@ -2,8 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { Button, SearchInput } from "@/components/ui/controls";
-import { MobileSectionNav } from "@/components/shell/MobileSectionNav";
-import { STOCK_SECTIONS } from "@/components/shell/stock-sections";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Icon } from "@/components/ui/icons";
 import {
@@ -114,8 +112,6 @@ export function MaterialCatalog({ data }: { data: MaterialCatalogData }) {
     <>
       <PageHeader
         title="Stok Material"
-        mobileTitle="Stok"
-        mobileSubtitle={null}
         subtitle="Klik salah satu baris untuk lihat detail."
         actions={
           <Button
@@ -128,11 +124,6 @@ export function MaterialCatalog({ data }: { data: MaterialCatalogData }) {
         }
       />
 
-      <MobileSectionNav
-        items={STOCK_SECTIONS}
-        current="material"
-        ariaLabel="Jenis stok"
-      />
 
       <p className={`sub ${styles.mobileParagraph}`}>
         Sisa stok semua benang, resleting, dan kancing. Ketuk salah satu untuk

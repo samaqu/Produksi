@@ -2,65 +2,27 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Icon, type IconName } from "@/components/ui/icons";
+import { Icon } from "@/components/ui/icons";
+import { MENU, activeGroup } from "./menu";
 import styles from "./MobileTabBar.module.css";
 
-type Tab = { href: string; label: string; icon: IconName; match: string[] };
-
-const tabs: Tab[] = [
-  { href: "/", label: "Beranda", icon: "home", match: ["/"] },
-  {
-    href: "/stok",
-    label: "Stok",
-    icon: "grid",
-    match: ["/stok", "/stok-size", "/kain", "/warna", "/material", "/mutasi"],
-  },
-  {
-    href: "/jadwal",
-    label: "Produksi",
-    icon: "calendar",
-    match: ["/jadwal", "/finishing", "/aksesoris", "/bahan"],
-  },
-  {
-    href: "/pengeluaran",
-    label: "Biaya",
-    icon: "receipt",
-    match: ["/pengeluaran", "/mesin"],
-  },
-  {
-    href: "/pengaturan",
-    label: "Pengaturan",
-    icon: "sliders",
-    match: ["/pengaturan"],
-  },
-];
-
-function isActive(pathname: string, tab: Tab): boolean {
-  if (tab.href === "/") return pathname === "/";
-  return tab.match.some(
-    (route) => pathname === route || pathname.startsWith(`${route}/`),
-  );
-}
-
 export function MobileTabBar() {
-  const pathname = usePathname();
+  const current = activeGroup(usePathname());
 
   return (
     <nav className={`tabbar ${styles.tabbar}`} aria-label="Menu utama">
-      {tabs.map((tab) => {
-        const active = isActive(pathname, tab);
-        return (
-          <Link prefetch={false}
-            key={tab.href}
-            href={tab.href}
-            className={active ? "on" : undefined}
-            aria-current={active ? "page" : undefined}
-          >
-            <Icon name={tab.icon} />
-            {tab.label}
-          </Link>
-        );
-      })}
+      {MENU.map((group) => (
+        <Link
+          key={group.label}
+          prefetch={false}
+          href={group.items[0]!.href}
+          className={group === current ? "on" : undefined}
+          aria-current={group === current ? "true" : undefined}
+        >
+          <Icon name={group.icon} />
+          {group.short}
+        </Link>
+      ))}
     </nav>
   );
 }

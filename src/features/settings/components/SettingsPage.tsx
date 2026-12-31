@@ -237,7 +237,7 @@ function SlotForm({
         <Field
           label="Nama slot"
           htmlFor="slot-name"
-          hint="Nama ini jadi judul kolom di Katalog Warna dan form barang keluar."
+          hint="Nama ini jadi judul kolom di Komponen dan form barang keluar."
         >
           <Input
             id="slot-name"
@@ -614,7 +614,7 @@ export function SettingsPage({ data }: { data: SettingsData }) {
     setDrawer(null);
     setConfirm({
       title: `Hapus slot ${item.name}?`,
-      description: `Kolom ${item.name} hilang dari Katalog Warna dan form barang keluar, dan kode yang sudah diisi di kolom ini terlepas dari semua warna. Stok materialnya tidak berubah.`,
+      description: `Kolom ${item.name} hilang dari Komponen dan form barang keluar, dan kode yang sudah diisi di kolom ini terlepas dari semua warna. Stok materialnya tidak berubah.`,
       run: () => deleteSlot(item.id),
     });
   };
@@ -719,7 +719,7 @@ export function SettingsPage({ data }: { data: SettingsData }) {
       <div className={styles.grid}>
         <SectionCard
           title="Slot pasangan"
-          subtitle="Kolom pasangan tiap warna kain. Urutan di sini = urutan di Katalog Warna."
+          subtitle="Kolom pasangan tiap warna kain. Urutan di sini = urutan di Komponen."
           open={openSections.slot ?? false}
           onToggle={() => toggleSection("slot")}
           onAdd={() => setDrawer({ kind: "slot", mode: "tambah" })}

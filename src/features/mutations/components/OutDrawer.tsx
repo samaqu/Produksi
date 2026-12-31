@@ -113,7 +113,7 @@ export function OutDrawer({
         );
         if (!choice.materialId) {
           setError(
-            `${pairing.slotName} belum punya kode. Isi dulu di Katalog Warna.`,
+            `${pairing.slotName} belum punya kode. Isi dulu di Komponen.`,
           );
           return;
         }
@@ -281,7 +281,7 @@ export function OutDrawer({
                     ) : (
                       <div className="sub">
                         <span className="ph">[kode]</span> · belum diisi di
-                        Katalog Warna
+                        Komponen
                       </div>
                     )}
 

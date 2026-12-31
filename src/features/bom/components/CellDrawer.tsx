@@ -106,7 +106,7 @@ export function CellDrawer({
 
       {isColor ? (
         <Note tone="info">
-          Kode mengikuti Katalog Warna untuk warna yang dipakai. Isi jumlah
+          Kode mengikuti Komponen untuk warna yang dipakai. Isi jumlah
           kebutuhan untuk 1 baju.
         </Note>
       ) : null}

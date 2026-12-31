@@ -5,5 +5,17 @@
 @media (max-width: 799px) {
   .nav {
     display: block;
+    padding-top: 14px;
+  }
+
+  .nav > div {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav a {
+    flex: none;
+    text-decoration: none;
   }
 }

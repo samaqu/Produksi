@@ -99,7 +99,7 @@ export function AccessoryPage({ data }: { data: AccessoriesData }) {
     <>
       <PageHeader
         title="Pasang Aksesoris"
-        subtitle="Untuk pesanan series turunan. Baju diambil dari rak series induk, lalu dipasang aksesoris. Tidak lewat Jadwal Produksi."
+        subtitle="Untuk pesanan series turunan. Baju diambil dari rak series induk, lalu dipasang aksesoris. Tidak lewat Jadwal Cetak."
         actions={
           <Button variant="primary" icon="plus" onClick={openDrawer}>
             Catat pasang aksesoris

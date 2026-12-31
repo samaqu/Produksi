@@ -1,8 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { MobileSectionNav } from "@/components/shell/MobileSectionNav";
-import { STOCK_SECTIONS } from "@/components/shell/stock-sections";
 import { Button, SearchInput } from "@/components/ui/controls";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/primitives";
@@ -193,7 +191,6 @@ export function FabricPage({ data, canEdit }: { data: FabricData; canEdit: boole
           </>
         }
       />
-      <MobileSectionNav items={STOCK_SECTIONS} current="kain" ariaLabel="Bagian stok" />
       <div className={own.layout}>
         <div className={`${styles.book} ${own.main}`} data-metric="mix">
           <div className={`${styles.grid} ${own.grid}`} tabIndex={0} role="region" aria-label="Tabel stok kain">

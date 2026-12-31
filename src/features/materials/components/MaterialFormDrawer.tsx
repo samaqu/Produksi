@@ -149,7 +149,7 @@ export function MaterialFormDrawer({
 
       <Note tone="info">
         Material baru belum dipasangkan ke warna mana pun. Pasangkan sebagai
-        kode utama atau pengganti lewat Katalog Warna.
+        kode utama atau pengganti lewat Komponen.
       </Note>
     </Drawer>
   );
