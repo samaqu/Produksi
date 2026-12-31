@@ -5,6 +5,7 @@ import { Button, Field, Input, Select, Textarea } from "@/components/ui/controls
 import { Drawer } from "@/components/ui/Drawer";
 import { Note } from "@/components/ui/primitives";
 import { PhotoField, type PhotoValue } from "@/features/photos/components/PhotoField";
+import { PHOTO_TOO_LARGE } from "@/features/photos/limits";
 import { convertQuantity } from "@/features/stock/units";
 import { formatCurrency, formatQty } from "@/lib/format";
 import { recordExpense } from "../actions";
@@ -393,7 +394,7 @@ export function ExpenseFormDrawer({
         prefix="receipts"
         value={receipt}
         onChange={setReceipt}
-        hint="JPG, PNG, WEBP, atau HEIC. Maksimal 5 MB."
+        hint={`JPG, PNG, WEBP, atau HEIC. ${PHOTO_TOO_LARGE}`}
       />
     </Drawer>
   );

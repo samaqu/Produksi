@@ -4,8 +4,6 @@ export const PHOTO_BUCKET = process.env.SUPABASE_STORAGE_BUCKET;
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
-
 export const ALLOWED_PHOTO_TYPES: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",

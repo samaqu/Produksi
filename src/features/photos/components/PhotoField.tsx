@@ -4,11 +4,11 @@ import { useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/controls";
 import { Icon } from "@/components/ui/icons";
 import { removePhoto, uploadPhoto } from "../actions";
+import { MAX_PHOTO_BYTES, PHOTO_TOO_LARGE } from "../limits";
 import styles from "./photo.module.css";
 
 export type PhotoValue = { path: string | null; url: string | null };
 
-const MAX_BYTES = 5 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic"];
 
 export function PhotoField({
@@ -41,8 +41,8 @@ export function PhotoField({
       setError("Format foto harus JPG, PNG, WEBP, atau HEIC.");
       return;
     }
-    if (file.size > MAX_BYTES) {
-      setError("Ukuran foto maksimal 5 MB.");
+    if (file.size > MAX_PHOTO_BYTES) {
+      setError(PHOTO_TOO_LARGE);
       return;
     }
 

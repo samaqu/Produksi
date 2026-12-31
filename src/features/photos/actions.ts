@@ -4,7 +4,6 @@ import { randomUUID } from "node:crypto";
 import { denyUnlessInput } from "@/features/auth/session";
 import {
   ALLOWED_PHOTO_TYPES,
-  MAX_PHOTO_BYTES,
   deletePhoto,
   putPhoto,
   signPhotos,
@@ -44,10 +43,6 @@ export async function uploadPhoto(
       ok: false,
       error: parsed.error.issues[0]?.message ?? "Foto tidak valid",
     };
-  }
-
-  if (file.size > MAX_PHOTO_BYTES) {
-    return { ok: false, error: "Ukuran foto maksimal 5 MB." };
   }
 
   const extension = ALLOWED_PHOTO_TYPES[parsed.data.type];
