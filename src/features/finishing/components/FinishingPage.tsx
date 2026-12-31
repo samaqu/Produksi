@@ -37,7 +37,7 @@ export function FinishingPage({ plans, canEdit }: { plans: FinishingPlan[]; canE
 
   return (
     <>
-      <PageHeader title="Cek Finishing" subtitle="Baju selesai jahit yang turun ke rak. Stok rak bertambah otomatis." />
+      <PageHeader title="Cek Finishing" subtitle="Baju selesai jahit yang turun ke rak. WIP berkurang di sini, stok rak bertambah setelah diinput ke office." />
       {plans.length > 1 ? (
         <div className="scroller" role="group" aria-label="Pilih PO">
           {plans.map((item) => (

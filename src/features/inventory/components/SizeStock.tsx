@@ -4,7 +4,7 @@ import { useState } from "react";
 import { MobileSectionNav } from "@/components/shell/MobileSectionNav";
 import { STOCK_SECTIONS } from "@/components/shell/stock-sections";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Card, EmptyState } from "@/components/ui/primitives";
+import { Card, EmptyState, Note } from "@/components/ui/primitives";
 import { formatQty } from "@/lib/format";
 import type { InventoryData } from "../queries";
 import { addQty, sumQty, type InventoryRow, type SizeQty } from "../summary";
@@ -41,8 +41,9 @@ export function SizeStock({ data }: { data: InventoryData }) {
 
   return (
     <>
-      <PageHeader title="Stok per Size" subtitle="Ganti tab di bawah tabel untuk lihat rak, WIP, atau gabungannya." />
+      <PageHeader title="Stok per Size" subtitle="Stok rak langsung dari office. Ganti tab di bawah tabel untuk lihat WIP." />
       <MobileSectionNav items={STOCK_SECTIONS} current="size" ariaLabel="Bagian stok" />
+      {data.rackIssue ? <Note tone="warning">{data.rackIssue}</Note> : null}
       {controls}
       {filtered.length === 0 ? (
         <Card>
@@ -62,16 +63,6 @@ export function SizeStock({ data }: { data: InventoryData }) {
                     <th key={size} className={styles.num}>{size}</th>
                   ))}
                   <th className={styles.num}>Total</th>
-                </tr>
-                <tr className={styles.total}>
-                  <th className={styles.color}>TOTAL</th>
-                  <td className={styles.wide} />
-                  <td className={styles.wide} />
-                  <td>{byColor.size} warna</td>
-                  {sizes.map((size) => (
-                    <td key={size} className={styles.num}>{formatQty(shown[size])}</td>
-                  ))}
-                  <td className={styles.num}>{formatQty(sumQty(shown))}</td>
                 </tr>
               </thead>
               {[...byColor].map(([key, rows]) => (
@@ -109,6 +100,18 @@ export function SizeStock({ data }: { data: InventoryData }) {
                   })}
                 </tbody>
               ))}
+              <tfoot>
+                <tr className={styles.total}>
+                  <th className={styles.color}>TOTAL</th>
+                  <td className={styles.wide} />
+                  <td className={styles.wide} />
+                  <td>{byColor.size} warna</td>
+                  {sizes.map((size) => (
+                    <td key={size} className={styles.num}>{formatQty(shown[size])}</td>
+                  ))}
+                  <td className={styles.num}>{formatQty(sumQty(shown))}</td>
+                </tr>
+              </tfoot>
             </table>
           </div>
           <div className={styles.sheets} role="group" aria-label="Pilih data">

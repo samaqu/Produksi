@@ -4,7 +4,7 @@ import { Fragment, useState } from "react";
 import { MobileSectionNav } from "@/components/shell/MobileSectionNav";
 import { STOCK_SECTIONS } from "@/components/shell/stock-sections";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Card, EmptyState } from "@/components/ui/primitives";
+import { Card, EmptyState, Note } from "@/components/ui/primitives";
 import { estimateShirts } from "@/features/fabric/rules";
 import { formatQty } from "@/lib/format";
 import type { InventoryData } from "../queries";
@@ -59,8 +59,9 @@ export function InventoryDashboard({ data }: { data: InventoryData }) {
 
   return (
     <>
-      <PageHeader title="Dashboard Stok" subtitle="Kain, baju di rak, dan yang masih dikerjakan, per warna." />
+      <PageHeader title="Dashboard Stok" subtitle="Stok rak langsung dari office. Kain dan WIP dari catatan produksi." />
       <MobileSectionNav items={STOCK_SECTIONS} current="stok" ariaLabel="Bagian stok" />
+      {data.rackIssue ? <Note tone="warning">{data.rackIssue}</Note> : null}
       {controls}
       {filtered.length === 0 ? (
         <Card>
@@ -106,17 +107,6 @@ export function InventoryDashboard({ data }: { data: InventoryData }) {
                     ))}
                   </tr>
                 ) : null}
-                <tr className={styles.total}>
-                  <th className={styles.color}>TOTAL</th>
-                  <td className={styles.wide} />
-                  <td className={styles.wide} />
-                  <td>{byColor.size} warna</td>
-                  <Num value={yards} />
-                  <Num value={shirts} className={styles.wide} />
-                  <Group value={rack} sizes={sizes} tone="" />
-                  <Group value={wip} sizes={sizes} tone="" />
-                  <Group value={addQty([rack, wip])} sizes={sizes} tone="" />
-                </tr>
               </thead>
               {[...byColor].map(([key, rows]) => (
                 <tbody key={key}>
@@ -155,6 +145,19 @@ export function InventoryDashboard({ data }: { data: InventoryData }) {
                   ))}
                 </tbody>
               ))}
+              <tfoot>
+                <tr className={styles.total}>
+                  <th className={styles.color}>TOTAL</th>
+                  <td className={styles.wide} />
+                  <td className={styles.wide} />
+                  <td>{byColor.size} warna</td>
+                  <Num value={yards} />
+                  <Num value={shirts} className={styles.wide} />
+                  <Group value={rack} sizes={sizes} tone="" />
+                  <Group value={wip} sizes={sizes} tone="" />
+                  <Group value={addQty([rack, wip])} sizes={sizes} tone="" />
+                </tr>
+              </tfoot>
             </table>
           </div>
           <div className={styles.sheets} role="group" aria-label="Pilih tampilan">

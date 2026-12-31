@@ -71,9 +71,13 @@
   font-weight: 600;
 }
 
-.grid thead .total > * {
-  top: 32px;
-  border-bottom: 2px solid #9aa5b1;
+/* Total menempel di bawah tabel. */
+.grid .total > * {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  border-top: 2px solid #9aa5b1;
+  border-bottom: 0;
   background: #f3f5f7;
   font-weight: 700;
 }
@@ -101,7 +105,8 @@
   font-weight: 600;
 }
 
-.grid thead .color {
+.grid thead .color,
+.grid tfoot .color {
   z-index: 3;
 }
 
@@ -166,13 +171,8 @@
   font-weight: 700;
 }
 
-/* Judul dua baris: total turun satu baris lagi. */
 .grid thead .second > * {
   top: 32px;
-}
-
-.grid thead .second + .total > * {
-  top: 64px;
 }
 
 /* Tab lembar di bawah */

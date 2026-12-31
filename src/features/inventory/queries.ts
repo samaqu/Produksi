@@ -3,9 +3,9 @@ import "server-only";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
+  colorProducts,
   colors,
   fabricTypes,
-  finishedGoodsStockView,
   planResults,
   productionPlanLines,
   productionPlans,
@@ -14,9 +14,38 @@ import {
   sizes,
 } from "@/db/schema";
 import { getFabricStock } from "@/features/fabric/queries";
+import { matchOfficeStock, type OfficeVariant } from "./office";
 import { groupInventory, wipQty, type InventoryEntry, type InventoryRow } from "./summary";
 
-export type InventoryData = { sizes: string[]; products: string[]; rows: InventoryRow[] };
+export type InventoryData = {
+  sizes: string[];
+  products: string[];
+  rows: InventoryRow[];
+  /** Peringatan kalau angka rak tidak lengkap. */
+  rackIssue: string | null;
+};
+
+/** Stok rak milik office. Null kalau office tidak bisa dibaca. */
+async function getOfficeStock(): Promise<OfficeVariant[] | null> {
+  const key = process.env.OFFICE_SUPABASE_KEY ?? "";
+  const query = new URLSearchParams({
+    select: "color,size,stock,series_stock,products!product_variants_product_id_fkey!inner(name,category,series,jenis_kain(name))",
+    // Tanpa baris kosong, hasilnya jauh di bawah batas 1.000 baris per permintaan.
+    or: "(stock.neq.0,series_stock.neq.0)",
+  });
+  try {
+    const res = await fetch(`${process.env.OFFICE_SUPABASE_URL}/rest/v1/product_variants?${query}`, {
+      headers: { apikey: key },
+      next: { revalidate: 60 },
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!res.ok) throw new Error(`Office menjawab ${res.status}`);
+    return (await res.json()) as OfficeVariant[];
+  } catch (error) {
+    console.error("Stok office gagal dibaca", error);
+    return null;
+  }
+}
 
 export async function getInventory(): Promise<InventoryData> {
   const results = db
@@ -32,15 +61,8 @@ export async function getInventory(): Promise<InventoryData> {
     .groupBy(planResults.planLineId)
     .as("results");
 
-  const [rackRows, lineRows, colorRows, seriesRows, sizeRows, fabricRows] = await Promise.all([
-    db
-      .select({
-        seriesId: finishedGoodsStockView.seriesId,
-        colorId: finishedGoodsStockView.colorId,
-        size: finishedGoodsStockView.size,
-        qty: finishedGoodsStockView.qty,
-      })
-      .from(finishedGoodsStockView),
+  const [office, lineRows, colorRows, seriesRows, sizeRows, fabricRows] = await Promise.all([
+    getOfficeStock(),
     db
       .select({
         seriesId: productionPlanLines.seriesId,
@@ -62,6 +84,7 @@ export async function getInventory(): Promise<InventoryData> {
         hex: colors.hex,
         sort: colors.sortOrder,
         fabric: fabricTypes.code,
+        products: sql<string[]>`array(select ${products.name} from ${colorProducts} join ${products} on ${products.id} = ${colorProducts.productId} where ${colorProducts.colorId} = ${colors.id})`,
       })
       .from(colors)
       .innerJoin(fabricTypes, eq(fabricTypes.id, colors.fabricTypeId)),
@@ -81,6 +104,7 @@ export async function getInventory(): Promise<InventoryData> {
     getFabricStock(),
   ]);
 
+  const { rack: rackRows, unmatched } = matchOfficeStock(office ?? [], colorRows, seriesRows);
   const yardsByColor = new Map(fabricRows.map((row) => [row.colorId, row.yards]));
   const colorById = new Map(colorRows.map((color) => [color.id, color]));
   const seriesById = new Map(seriesRows.map((item) => [item.id, item]));
@@ -136,5 +160,10 @@ export async function getInventory(): Promise<InventoryData> {
     sizes: labels,
     products: [...new Set(seriesRows.map((row) => row.product))],
     rows: [...groupInventory(entries.map(({ entry }) => entry)), ...fabricOnly],
+    rackIssue: !office
+      ? "Stok office sedang tidak bisa dibaca, jadi angka rak kosong. Coba muat ulang sebentar lagi."
+      : unmatched.length > 0
+        ? `Belum terhitung karena warnanya belum ada di Katalog Warna: ${unmatched.map((item) => `${item.name} (${item.qty} pcs)`).join(", ")}.`
+        : null,
   };
 }
