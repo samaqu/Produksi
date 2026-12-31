@@ -1,238 +1,218 @@
-/* Pilihan angka */
-.metrics {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.metric {
-  display: grid;
-  gap: 2px;
-  padding: 16px 20px;
-  border: 1px solid var(--ln);
-  border-radius: var(--r);
-  color: var(--ink);
-  background: var(--sf);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    background 0.2s ease,
-    color 0.2s ease;
-}
-
-.metric:hover {
-  background: var(--acs);
-}
-
-.metric[aria-pressed="true"] {
-  border-color: var(--ac);
-  color: #ffffff;
-  background: var(--ac);
-}
-
-.metricLabel {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.metricValue {
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-}
-
-.metricHint {
-  color: var(--ink3);
-  font-size: 13px;
-}
-
-.metric[aria-pressed="true"] .metricHint {
-  color: #ffffff;
-}
-
-/* Ringkasan semua warna */
-.overview {
-  padding: 20px 24px;
-}
-
-.bars {
+.book {
+  --line: #d6dbe1;
+  --head: #d5ead9;
+  --tint: #edf7ef;
+  --mark: #1e7a3c;
   display: flex;
-  gap: clamp(8px, 2vw, 28px);
-  margin: 18px 0 0;
-}
-
-.bar {
-  display: flex;
-  flex: 1;
-  flex-direction: column-reverse;
-  min-width: 0;
-  text-align: center;
-}
-
-.bar dt {
-  margin-top: 8px;
-  color: var(--ink2);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.bar dd {
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: center;
-  height: 150px;
-  margin: 0;
-}
-
-.bar b {
-  margin-bottom: 6px;
-  font-size: 17px;
-}
-
-
-.fill {
-  width: 100%;
-  max-width: 56px;
-  border-radius: 6px 6px 0 0;
-  background: var(--ac);
-  transition: height 0.35s ease;
-}
-
-/* Kartu per warna */
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr));
-  gap: 20px;
-  align-items: start;
-}
-
-.card {
-  padding: 20px 22px 22px;
-}
-
-.head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.dot {
-  flex: none;
-  width: 26px;
-  height: 26px;
-  border: 1px solid rgba(20, 38, 58, 0.18);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #c7cdd4;
   border-radius: 8px;
+  background: #ffffff;
 }
 
-.sum {
-  margin-left: auto;
-  font-size: 17px;
+.book[data-metric="wip"] {
+  --head: #fbe3bd;
+  --tint: #fef6e7;
+  --mark: #a35a00;
 }
 
-.series {
-  margin-top: 18px;
+.book[data-metric="all"] {
+  --head: #cfe2f6;
+  --tint: #edf4fc;
+  --mark: var(--ac);
 }
 
-.series h3 {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 0 0 8px;
+/* Tabel bergulir sendiri, supaya judul, total, dan warna tetap terlihat. */
+.grid {
+  max-height: max(380px, calc(100dvh - 232px));
+  overflow: auto;
+}
+
+.grid:focus-visible {
+  outline: 2px solid var(--ac);
+  outline-offset: -2px;
+}
+
+.grid table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 14px;
+  white-space: nowrap;
+}
+
+.grid th,
+.grid td {
+  height: 32px;
+  padding: 0 12px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: #ffffff;
+  font-weight: 400;
+  text-align: left;
+}
+
+.grid tr > :last-child {
+  border-right: 0;
+}
+
+.grid thead th,
+.grid thead td {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--head);
   font-weight: 600;
 }
 
-.series h3 span {
-  color: var(--ink3);
-  font-weight: 500;
-}
-
-.series h3 b {
-  margin-left: auto;
-  color: var(--ink2);
-}
-
-.cells {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-}
-
-.cells > div {
-  padding: 7px 2px 9px;
-  border-radius: 12px;
-  text-align: center;
-}
-
-.cells dt {
-  color: var(--ink2);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.cells dd {
-  margin: 1px 0 0;
-  font-size: 18px;
+.grid thead .total > * {
+  top: 33px;
+  border-bottom: 2px solid #9aa5b1;
+  background: #f3f5f7;
   font-weight: 700;
-  line-height: 1.2;
 }
 
-.none {
-  background: #f7f5f1;
+.grid .num {
+  min-width: 58px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
-.cells .none dt,
-.cells .none dd {
-  color: var(--ink3);
+.grid .zero {
+  color: #9aa5b1;
 }
 
-.cells .none dd {
+.grid .sum {
+  background: var(--tint);
+  font-weight: 700;
+}
+
+.grid .color {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  border-right: 2px solid #c7cdd4;
+  font-weight: 600;
+}
+
+.grid thead .color {
+  z-index: 3;
+}
+
+/* Garis lebih tegas di antara warna. */
+.grid tbody tr:last-child > *,
+.grid tbody [rowspan] {
+  border-bottom-color: #aab4bf;
+}
+
+.grid tbody tr:hover > td {
+  background: #eef4fb;
+}
+
+.short {
+  display: none;
+}
+
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 9px;
+  border: 1px solid rgba(20, 38, 58, 0.25);
+  border-radius: 3px;
+  vertical-align: -2px;
+}
+
+/* Tab lembar di bawah */
+.sheets {
+  display: flex;
+  overflow-x: auto;
+  border-top: 1px solid #c7cdd4;
+  background: #f3f5f7;
+}
+
+.sheets button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 3px solid transparent;
+  color: var(--ink2);
+  background: transparent;
+  font-family: inherit;
+  font-size: 14px;
   font-weight: 500;
+  cursor: pointer;
 }
 
-.low {
-  background: #e6f0fa;
+.sheets button:hover {
+  background: #e8ecf0;
 }
 
-.mid {
-  background: #c9dff4;
+.sheets button[aria-pressed="true"] {
+  border-bottom-color: var(--mark);
+  color: var(--mark);
+  background: #ffffff;
+  font-weight: 700;
 }
 
-.high {
-  background: #9fc6ea;
+.sheets button:focus-visible {
+  outline: 2px solid var(--ac);
+  outline-offset: -2px;
+}
+
+.sheets span {
+  color: var(--ink3);
+  font-weight: 500;
 }
 
 @media (max-width: 799px) {
-  .metrics {
-    gap: 8px;
+  .grid {
+    max-height: max(300px, calc(100dvh - 480px));
   }
 
-  .metric {
-    padding: 12px;
-    border-radius: 16px;
+  .grid .wide,
+  .full {
+    display: none;
   }
 
-  .metricValue {
-    font-size: 23px;
+  .short {
+    display: inline;
   }
 
-  .metricLabel,
-  .metricHint {
-    font-size: 12px;
+  .grid table {
+    font-size: 13px;
   }
 
-  .overview,
-  .card {
-    padding: 18px 16px;
+  .grid th,
+  .grid td {
+    padding: 0 8px;
   }
 
-  .cells {
-    gap: 4px;
+  .grid .num {
+    min-width: 38px;
+    padding: 0 4px;
   }
 
-  .cells dd {
-    font-size: 16px;
+  .grid .color {
+    max-width: 104px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  .swatch {
+    margin-right: 6px;
+  }
+
+  .sheets button {
+    flex: 1;
+    justify-content: center;
+    padding: 0 8px;
+    font-size: 13px;
   }
 }
