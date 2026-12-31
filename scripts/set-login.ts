@@ -34,7 +34,7 @@ async function main() {
       await tx.insert(users).values({ ...values, name, initials: name.slice(0, 2).toUpperCase() });
     }
     // Gagal menulis file membatalkan transaksi, jadi password tidak pernah berubah tanpa tercatat.
-    writeFileSync(file, `Dashboard: SAMAQU Produksi\nHalaman login: /login\nEmail: ${email}\nPassword: ${password}\n`, { flag: "wx" });
+    writeFileSync(file, `Dashboard: SAMAQU Produksi\nHalaman login: https://produksi.samaqu.id/login\nEmail: ${email}\nPassword: ${password}\n`, { flag: "wx" });
   });
   await pool.end();
   console.log(`Akun ${email} siap. Password ada di ${file}`);
