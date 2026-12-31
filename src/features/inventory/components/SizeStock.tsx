@@ -1,68 +1,45 @@
 "use client";
 
+import { useState } from "react";
 import { MobileSectionNav } from "@/components/shell/MobileSectionNav";
 import { STOCK_SECTIONS } from "@/components/shell/stock-sections";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, EmptyState } from "@/components/ui/primitives";
 import { formatQty } from "@/lib/format";
 import type { InventoryData } from "../queries";
-import { addQty, sumQty, type InventoryRow } from "../summary";
+import { addQty, sumQty, type InventoryRow, type SizeQty } from "../summary";
 import { useInventoryFilter } from "./InventoryFilter";
-import styles from "./inventory.module.css";
+import styles from "./sizeStock.module.css";
 
-function SizeTable({ rows, sizes, showSeries }: { rows: InventoryRow[]; sizes: string[]; showSeries: boolean }) {
-  const blocks = [
-    ...(showSeries ? rows.map((row) => ({ label: `${row.product}, ${row.seriesGroup}`, rows: [row] })) : []),
-    ...(!showSeries || rows.length > 1 ? [{ label: "Semua", rows }] : []),
-  ];
+type Metric = "rack" | "wip" | "all";
 
-  return (
-    <div className={styles.scroll}>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th>Posisi</th>
-            {sizes.map((size) => (
-              <th key={size} className={styles.qty}>{size}</th>
-            ))}
-            <th className={styles.qty}>Total</th>
-          </tr>
-        </thead>
-        {blocks.map((block) => {
-          const rack = addQty(block.rows.map((row) => row.rack));
-          const wip = addQty(block.rows.map((row) => row.wip));
-          return (
-            <tbody key={block.label}>
-              {blocks.length > 1 || showSeries ? (
-                <tr>
-                  <th colSpan={sizes.length + 2} className={styles.block}>{block.label}</th>
-                </tr>
-              ) : null}
-              {[
-                { label: "Rak", value: rack, tone: styles.rack },
-                { label: "WIP", value: wip, tone: styles.wip },
-                { label: "Total", value: addQty([rack, wip]), tone: styles.total },
-              ].map((line) => (
-                <tr key={line.label}>
-                  <th scope="row" className={line.tone}>{line.label}</th>
-                  {sizes.map((size) => (
-                    <td key={size} className={`${styles.qty} ${line.tone}`}>
-                      {line.value[size] ? formatQty(line.value[size]) : <span className={styles.zero}>0</span>}
-                    </td>
-                  ))}
-                  <td className={`${styles.qty} ${styles.total} ${line.tone}`}>{formatQty(sumQty(line.value))}</td>
-                </tr>
-              ))}
-            </tbody>
-          );
-        })}
-      </table>
-    </div>
-  );
+const METRICS: { value: Metric; label: string; hint: string }[] = [
+  { value: "rack", label: "Di rak", hint: "siap kirim" },
+  { value: "wip", label: "WIP", hint: "masih dikerjakan" },
+  { value: "all", label: "Rak + WIP", hint: "total nanti" },
+];
+
+function pick(row: Pick<InventoryRow, "rack" | "wip">, metric: Metric): SizeQty {
+  return metric === "all" ? addQty([row.rack, row.wip]) : row[metric];
+}
+
+/** Makin banyak makin pekat, supaya size yang tebal dan yang tipis kelihatan tanpa membaca angka. */
+function shade(qty: number): string {
+  if (qty === 0) return styles.none!;
+  if (qty < 5) return styles.low!;
+  return qty < 15 ? styles.mid! : styles.high!;
 }
 
 export function SizeStock({ data }: { data: InventoryData }) {
   const { filtered, controls } = useInventoryFilter(data.rows, data.products);
+  const [metric, setMetric] = useState<Metric>("rack");
+
+  const total = { rack: addQty(filtered.map((row) => row.rack)), wip: addQty(filtered.map((row) => row.wip)) };
+  const sizes = data.sizes.filter((size) => total.rack[size] || total.wip[size]);
+  const shown = pick(total, metric);
+  const highest = Math.max(1, ...sizes.map((size) => shown[size] ?? 0));
+  const active = METRICS.find((item) => item.value === metric)!;
+
   const byColor = new Map<string, InventoryRow[]>();
   for (const row of filtered) {
     const key = `${row.fabricCode}:${row.colorName}`;
@@ -71,8 +48,23 @@ export function SizeStock({ data }: { data: InventoryData }) {
 
   return (
     <>
-      <PageHeader title="Stok per Size" subtitle="Series turunan dihitung bersama induknya, karena stoknya berbagi." />
+      <PageHeader title="Stok per Size" subtitle="Pilih angka yang mau dilihat. Makin pekat kotaknya, makin banyak stoknya." />
       <MobileSectionNav items={STOCK_SECTIONS} current="size" ariaLabel="Bagian stok" />
+      <div className={styles.metrics} role="group" aria-label="Angka yang ditampilkan">
+        {METRICS.map((item) => (
+          <button
+            key={item.value}
+            type="button"
+            className={styles.metric}
+            aria-pressed={metric === item.value}
+            onClick={() => setMetric(item.value)}
+          >
+            <span className={styles.metricLabel}>{item.label}</span>
+            <span className={styles.metricValue}>{formatQty(sumQty(pick(total, item.value)))}</span>
+            <span className={styles.metricHint}>{item.hint}</span>
+          </button>
+        ))}
+      </div>
       {controls}
       {filtered.length === 0 ? (
         <Card>
@@ -80,19 +72,61 @@ export function SizeStock({ data }: { data: InventoryData }) {
         </Card>
       ) : (
         <>
-          <Card>
-            <h2 className={`h2 ${styles.cardTitle}`}>Semua warna</h2>
-            <SizeTable rows={filtered} sizes={data.sizes} showSeries={false} />
+          <Card className={styles.overview}>
+            <h2 className="h2">{active.label}, semua warna</h2>
+            <dl className={styles.bars}>
+              {sizes.map((size) => (
+                <div
+                  key={size}
+                  className={styles.bar}
+                  title={`Size ${size}: rak ${formatQty(total.rack[size])}, WIP ${formatQty(total.wip[size])}`}
+                >
+                  <dt>{size}</dt>
+                  <dd>
+                    <i
+                      className={styles.fill}
+                      style={{ height: shown[size] ? `${Math.max(3, (shown[size] / highest) * 116)}px` : 0 }}
+                      aria-hidden="true"
+                    />
+                    <b>{formatQty(shown[size])}</b>
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </Card>
           <div className={styles.cards}>
             {[...byColor].map(([key, rows]) => (
-              <Card key={key}>
-                <h2 className={`h2 ${styles.cardTitle}`}>
+              <Card key={key} className={styles.card}>
+                <header className={styles.head}>
                   <span className={styles.dot} style={{ background: rows[0]!.hex }} />
-                  {rows[0]!.colorName}
-                  <span className="b b-nt">{rows[0]!.fabricCode}</span>
-                </h2>
-                <SizeTable rows={rows} sizes={data.sizes} showSeries />
+                  <h2 className="h2">{rows[0]!.colorName}</h2>
+                  <span className="sub">{rows[0]!.fabricCode}</span>
+                  <b className={styles.sum}>{formatQty(sumQty(addQty(rows.map((row) => pick(row, metric)))))} pcs</b>
+                </header>
+                {rows.map((row) => {
+                  const value = pick(row, metric);
+                  return (
+                    <section key={row.key} className={styles.series}>
+                      <h3>
+                        {row.product}
+                        {row.seriesGroup === "Tanpa series" ? null : <span>{row.seriesGroup}</span>}
+                        <b>{formatQty(sumQty(value))}</b>
+                      </h3>
+                      <dl className={styles.cells} style={{ gridTemplateColumns: `repeat(${sizes.length}, minmax(0, 1fr))` }}>
+                        {sizes.map((size) => (
+                          <div
+                            key={size}
+                            className={shade(value[size] ?? 0)}
+                            title={`Size ${size}: rak ${formatQty(row.rack[size])}, WIP ${formatQty(row.wip[size])}`}
+                          >
+                            <dt>{size}</dt>
+                            <dd>{formatQty(value[size])}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </section>
+                  );
+                })}
               </Card>
             ))}
           </div>

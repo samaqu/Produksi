@@ -1,0 +1,238 @@
+/* Pilihan angka */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.metric {
+  display: grid;
+  gap: 2px;
+  padding: 16px 20px;
+  border: 1px solid var(--ln);
+  border-radius: var(--r);
+  color: var(--ink);
+  background: var(--sf);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.metric:hover {
+  background: var(--acs);
+}
+
+.metric[aria-pressed="true"] {
+  border-color: var(--ac);
+  color: #ffffff;
+  background: var(--ac);
+}
+
+.metricLabel {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.metricValue {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.metricHint {
+  color: var(--ink3);
+  font-size: 13px;
+}
+
+.metric[aria-pressed="true"] .metricHint {
+  color: #ffffff;
+}
+
+/* Ringkasan semua warna */
+.overview {
+  padding: 20px 24px;
+}
+
+.bars {
+  display: flex;
+  gap: clamp(8px, 2vw, 28px);
+  margin: 18px 0 0;
+}
+
+.bar {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  min-width: 0;
+  text-align: center;
+}
+
+.bar dt {
+  margin-top: 8px;
+  color: var(--ink2);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.bar dd {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  height: 150px;
+  margin: 0;
+}
+
+.bar b {
+  margin-bottom: 6px;
+  font-size: 17px;
+}
+
+
+.fill {
+  width: 100%;
+  max-width: 56px;
+  border-radius: 6px 6px 0 0;
+  background: var(--ac);
+  transition: height 0.35s ease;
+}
+
+/* Kartu per warna */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.card {
+  padding: 20px 22px 22px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dot {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 1px solid rgba(20, 38, 58, 0.18);
+  border-radius: 8px;
+}
+
+.sum {
+  margin-left: auto;
+  font-size: 17px;
+}
+
+.series {
+  margin-top: 18px;
+}
+
+.series h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.series h3 span {
+  color: var(--ink3);
+  font-weight: 500;
+}
+
+.series h3 b {
+  margin-left: auto;
+  color: var(--ink2);
+}
+
+.cells {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.cells > div {
+  padding: 7px 2px 9px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.cells dt {
+  color: var(--ink2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.cells dd {
+  margin: 1px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.none {
+  background: #f7f5f1;
+}
+
+.cells .none dt,
+.cells .none dd {
+  color: var(--ink3);
+}
+
+.cells .none dd {
+  font-weight: 500;
+}
+
+.low {
+  background: #e6f0fa;
+}
+
+.mid {
+  background: #c9dff4;
+}
+
+.high {
+  background: #9fc6ea;
+}
+
+@media (max-width: 799px) {
+  .metrics {
+    gap: 8px;
+  }
+
+  .metric {
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  .metricValue {
+    font-size: 23px;
+  }
+
+  .metricLabel,
+  .metricHint {
+    font-size: 12px;
+  }
+
+  .overview,
+  .card {
+    padding: 18px 16px;
+  }
+
+  .cells {
+    gap: 4px;
+  }
+
+  .cells dd {
+    font-size: 16px;
+  }
+}
