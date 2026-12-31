@@ -61,6 +61,12 @@ Buat akun atau reset password (password acak ditulis ke file):
 npm run user:login -- <nama> <email> <admin|owner|viewer> <file-output>
 ```
 
+## Deploy
+
+Push ke `main` otomatis naik ke https://produksi.samaqu.id lewat Vercel. Branch lain
+mendapat alamat percobaan sendiri. Migrasi database tidak ikut otomatis: jalankan
+dulu sebelum push kode yang membutuhkannya.
+
 ## Perbandingan mockup
 
 `scripts/render-mockup.mjs` merender file `.dc.html` (mengisi template dan
