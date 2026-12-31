@@ -120,12 +120,6 @@
   background: #eef4fb;
 }
 
-/* Judul kelompok berikut subtotalnya, dipakai di Stok Kain. */
-.grid .section > * {
-  background: #f3f5f7;
-  font-weight: 700;
-}
-
 .short {
   display: none;
 }

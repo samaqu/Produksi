@@ -1,0 +1,78 @@
+/* Pelengkap sheet.module.css: tabel rapat selebar isinya, supaya nama dan angka berdekatan. */
+.layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.main {
+  flex: 0 1 660px;
+  min-width: 0;
+}
+
+.side {
+  flex: 0 1 300px;
+  min-width: 0;
+}
+
+.search {
+  width: 240px;
+}
+
+.main .grid {
+  max-height: max(300px, calc(100dvh - 182px));
+}
+
+.layout td.right,
+.layout th.right {
+  padding-inline: 14px;
+  text-align: right;
+}
+
+.layout tbody th.name {
+  font-weight: 500;
+}
+
+.layout tfoot th {
+  font-weight: 700;
+}
+
+.layout th.fabric {
+  color: var(--ink2);
+  font-weight: 700;
+  vertical-align: top;
+}
+
+/* Kode kain ikut turun saat kelompoknya digulir. */
+.fabric span {
+  position: sticky;
+  top: 32px;
+  line-height: 32px;
+}
+
+@media (max-width: 799px) {
+  .layout {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .main,
+  .side {
+    flex: none;
+  }
+
+  .search {
+    width: 100%;
+  }
+
+  .main .grid {
+    max-height: max(320px, calc(100dvh - 440px));
+  }
+
+  .layout .main th,
+  .layout .main td,
+  .layout td.right,
+  .layout th.right {
+    padding-inline: 6px;
+  }
+}
