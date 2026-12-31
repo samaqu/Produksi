@@ -10,10 +10,10 @@ type Tab = { href: string; label: string; icon: IconName; match: string[] };
 const tabs: Tab[] = [
   { href: "/", label: "Beranda", icon: "home", match: ["/"] },
   {
-    href: "/warna",
+    href: "/stok",
     label: "Stok",
     icon: "grid",
-    match: ["/warna", "/material", "/mutasi"],
+    match: ["/stok", "/stok-size", "/warna", "/material", "/mutasi"],
   },
   {
     href: "/jadwal",

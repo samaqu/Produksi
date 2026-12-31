@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Button, ButtonLink, SearchInput } from "@/components/ui/controls";
 import { MobileSectionNav } from "@/components/shell/MobileSectionNav";
+import { STOCK_SECTIONS } from "@/components/shell/stock-sections";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Icon } from "@/components/ui/icons";
 import {
@@ -189,10 +190,7 @@ export function ColorCatalog({ data }: { data: ColorCatalogData }) {
       />
 
       <MobileSectionNav
-        items={[
-          { value: "warna", label: "Warna", href: "/warna" },
-          { value: "material", label: "Material", href: "/material" },
-        ]}
+        items={STOCK_SECTIONS}
         current="warna"
         ariaLabel="Jenis stok"
       />

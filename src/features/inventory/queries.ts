@@ -1,0 +1,119 @@
+import "server-only";
+
+import { and, eq, sql } from "drizzle-orm";
+import { db } from "@/db/client";
+import {
+  colors,
+  fabricTypes,
+  finishedGoodsStockView,
+  planResults,
+  productionPlanLines,
+  productionPlans,
+  products,
+  series,
+  sizes,
+} from "@/db/schema";
+import { groupInventory, wipQty, type InventoryEntry, type InventoryRow } from "./summary";
+
+export type InventoryData = { sizes: string[]; products: string[]; rows: InventoryRow[] };
+
+export async function getInventory(): Promise<InventoryData> {
+  const results = db
+    .select({
+      lineId: planResults.planLineId,
+      passed: sql<number>`sum(${planResults.passQty})::int`.as("passed"),
+      rejected:
+        sql<number>`coalesce(sum(${planResults.defectQty}) filter (where ${planResults.defectAction} = 'reject'), 0)::int`.as(
+          "rejected",
+        ),
+    })
+    .from(planResults)
+    .groupBy(planResults.planLineId)
+    .as("results");
+
+  const [rackRows, lineRows, colorRows, seriesRows, sizeRows] = await Promise.all([
+    db
+      .select({
+        seriesId: finishedGoodsStockView.seriesId,
+        colorId: finishedGoodsStockView.colorId,
+        size: finishedGoodsStockView.size,
+        qty: finishedGoodsStockView.qty,
+      })
+      .from(finishedGoodsStockView),
+    db
+      .select({
+        seriesId: productionPlanLines.seriesId,
+        colorId: productionPlanLines.colorId,
+        size: productionPlanLines.size,
+        qty: productionPlanLines.qty,
+        passed: sql<number>`coalesce(${results.passed}, 0)`,
+        rejected: sql<number>`coalesce(${results.rejected}, 0)`,
+      })
+      .from(productionPlanLines)
+      .innerJoin(productionPlans, eq(productionPlans.id, productionPlanLines.planId))
+      .leftJoin(results, eq(results.lineId, productionPlanLines.id))
+      .where(and(eq(productionPlans.status, "running"), eq(productionPlanLines.cutDone, true))),
+    db
+      .select({
+        id: colors.id,
+        name: colors.name,
+        code: colors.colorCode,
+        hex: colors.hex,
+        sort: colors.sortOrder,
+        fabric: fabricTypes.code,
+      })
+      .from(colors)
+      .innerJoin(fabricTypes, eq(fabricTypes.id, colors.fabricTypeId)),
+    db
+      .select({
+        id: series.id,
+        name: series.name,
+        parentId: series.parentSeriesId,
+        sort: series.sortOrder,
+        product: products.name,
+        productSort: products.sortOrder,
+      })
+      .from(series)
+      .innerJoin(products, eq(products.id, series.productId))
+      .orderBy(products.sortOrder, series.sortOrder),
+    db.select({ label: sizes.label }).from(sizes).orderBy(sizes.sortOrder),
+  ]);
+
+  const colorById = new Map(colorRows.map((color) => [color.id, color]));
+  const seriesById = new Map(seriesRows.map((item) => [item.id, item]));
+
+  const entries: { order: number[]; entry: InventoryEntry }[] = [];
+  const add = (place: "rack" | "wip", row: { seriesId: string; colorId: string; size: string }, qty: number) => {
+    const color = colorById.get(row.colorId);
+    const own = seriesById.get(row.seriesId);
+    if (!color || !own) return;
+    const parent = (own.parentId && seriesById.get(own.parentId)) || own;
+    const entry = {
+      key: `${parent.id}:${color.id}`,
+      product: parent.product,
+      colorName: color.name,
+      colorCode: color.code,
+      hex: color.hex,
+      fabricCode: color.fabric,
+      seriesGroup: [parent, ...seriesRows.filter((item) => item.parentId === parent.id)]
+        .map((item) => item.name)
+        .join(" / "),
+      size: row.size,
+      place,
+      qty,
+    };
+    entries.push({ order: [color.sort, parent.productSort, parent.sort], entry });
+  };
+  for (const row of rackRows) add("rack", row, row.qty);
+  for (const row of lineRows) add("wip", row, wipQty(row));
+  entries.sort((a, b) => a.order[0]! - b.order[0]! || a.order[1]! - b.order[1]! || a.order[2]! - b.order[2]!);
+
+  // Size yang belum ada di master (misalnya 3XL) tetap tampil, supaya jumlahnya tidak hilang diam-diam.
+  const labels = [...new Set([...sizeRows.map((row) => row.label), ...entries.map(({ entry }) => entry.size)])];
+
+  return {
+    sizes: labels,
+    products: [...new Set(seriesRows.map((row) => row.product))],
+    rows: groupInventory(entries.map(({ entry }) => entry)),
+  };
+}

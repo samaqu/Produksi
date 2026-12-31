@@ -14,12 +14,11 @@ type NavGroup = { label: string; items: NavItem[] };
 
 const groups: NavGroup[] = [
   {
-    label: "Stok bahan",
+    label: "Stok baju",
     items: [
       { href: "/", label: "Beranda", icon: "home" },
-      { href: "/warna", label: "Katalog Warna", icon: "grid" },
-      { href: "/material", label: "Stok Material", icon: "box" },
-      { href: "/mutasi", label: "Mutasi Stok", icon: "swap" },
+      { href: "/stok", label: "Dashboard Stok", icon: "package" },
+      { href: "/stok-size", label: "Stok per Size", icon: "scale" },
     ],
   },
   {
@@ -28,6 +27,14 @@ const groups: NavGroup[] = [
       { href: "/jadwal", label: "Jadwal Produksi", icon: "calendar" },
       { href: "/aksesoris", label: "Pasang Aksesoris", icon: "ring" },
       { href: "/bahan", label: "Bahan per Pcs", icon: "flask" },
+    ],
+  },
+  {
+    label: "Kain dan komponen",
+    items: [
+      { href: "/warna", label: "Katalog Warna", icon: "grid" },
+      { href: "/material", label: "Stok Material", icon: "box" },
+      { href: "/mutasi", label: "Mutasi Stok", icon: "swap" },
     ],
   },
   {
