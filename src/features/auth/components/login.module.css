@@ -1,0 +1,167 @@
+.page {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: minmax(270px, 38dvh) 1fr;
+  padding: 12px;
+  background: var(--bg);
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  color: #ffffff;
+  background: var(--ac);
+}
+
+.greeting {
+  position: relative;
+  z-index: 1;
+  padding: 22px 24px;
+}
+
+.hello {
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.motto {
+  margin-top: 6px !important;
+  font-size: 15px;
+}
+
+.scene {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: block;
+  width: 100%;
+  max-width: 460px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 24px 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: #ffffff;
+  background: var(--rd);
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.brandName {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.title {
+  margin-top: 22px !important;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+/* 16px mencegah iPhone memperbesar layar saat kolom diketuk. */
+.form :global(.in) {
+  height: 50px;
+  padding: 0 16px;
+  border-radius: 14px;
+  font-size: 16px;
+}
+
+.form button[type="submit"] {
+  margin-top: 6px;
+}
+
+.password {
+  position: relative;
+}
+
+.form .password :global(.in) {
+  padding-right: 54px;
+}
+
+.reveal {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  transform: translateY(-50%);
+}
+
+.help {
+  margin-top: 18px !important;
+  color: var(--ink3);
+  font-size: 13px;
+}
+
+@media (min-width: 900px) {
+  .page {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1.4fr) minmax(400px, 1fr);
+    padding: 20px;
+  }
+
+  .hero {
+    border-radius: 32px;
+  }
+
+  .greeting {
+    padding: 44px 48px;
+  }
+
+  .hello {
+    font-size: 42px;
+  }
+
+  .motto {
+    margin-top: 10px !important;
+    font-size: 18px;
+  }
+
+  .scene {
+    max-width: none;
+  }
+
+  .panel {
+    justify-content: center;
+  }
+
+  .title {
+    margin-top: 32px !important;
+    font-size: 30px;
+  }
+
+  .form {
+    gap: 18px;
+    margin-top: 26px;
+  }
+}

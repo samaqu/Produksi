@@ -10,6 +10,7 @@ import {
   users,
 } from "@/db/schema";
 import { toNumber } from "@/lib/format";
+import { denyUnlessInput } from "@/features/auth/session";
 import { materialInputSchema } from "./schema";
 
 export type ActionResult =
@@ -17,6 +18,9 @@ export type ActionResult =
   | { ok: false; error: string };
 
 export async function createMaterial(input: unknown): Promise<ActionResult> {
+  const denied = await denyUnlessInput();
+  if (denied) return denied;
+
   const parsed = materialInputSchema.safeParse(input);
   if (!parsed.success) {
     return {

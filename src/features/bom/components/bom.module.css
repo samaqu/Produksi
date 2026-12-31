@@ -37,7 +37,7 @@
   width: 20px;
   height: 20px;
   margin: 0;
-  accent-color: #1f5550;
+  accent-color: #1664b0;
 }
 
 .seriesEmpty {
@@ -96,7 +96,7 @@
   gap: 6px;
   min-height: 32px;
   padding: 0 12px;
-  background: #fbfaf8;
+  background: #fbf8f4;
   border-top: 1px solid var(--ln);
   font-size: 12px;
   font-weight: 700;
@@ -116,11 +116,11 @@
 }
 
 .matrixRow > button.cell:hover {
-  background: rgba(31, 85, 80, 0.05);
+  background: rgba(22, 100, 176, 0.05);
 }
 
 .matrixRow > button.beda {
-  background: #eaf2f0;
+  background: #e9f1f9;
   color: var(--ac2);
   font-weight: 600;
 }
@@ -192,7 +192,7 @@
   width: 20px;
   height: 20px;
   margin: 0;
-  accent-color: #1f5550;
+  accent-color: #1664b0;
   flex: none;
 }
 

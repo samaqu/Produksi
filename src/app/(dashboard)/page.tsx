@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AegeanScene } from "@/components/ui/AegeanScene";
 import { Icon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusBadge } from "@/components/ui/badges";
 import { StatCard } from "@/components/ui/primitives";
 import { getDashboardData } from "@/features/dashboard/queries";
-import { formatQty } from "@/lib/format";
+import { formatQty, greeting } from "@/lib/format";
 import styles from "@/features/dashboard/components/dashboard.module.css";
+import { requireUser } from "@/features/auth/session";
 
 export const metadata: Metadata = { title: "Beranda" };
 
@@ -89,6 +91,7 @@ function statusUrgency(status: string) {
 }
 
 export default async function BerandaPage() {
+  const user = await requireUser();
   const { catalog, recentMovements } = await getDashboardData();
   const allMaterials = catalog.groups.flatMap((g) => g.types.flatMap((t) => t.materials));
   const allTypes = catalog.groups.flatMap((g) => g.types);
@@ -107,6 +110,14 @@ export default async function BerandaPage() {
     <>
       <PageHeader title="Beranda" subtitle={formatTodaySubtitle()} />
 
+      <section className={styles.hero}>
+        <p className={styles.hello}>
+          {greeting()}, {user.name}
+        </p>
+        <p className={styles.motto}>Semua proses punya arti.</p>
+        <AegeanScene className={styles.scene} viewBox="0 90 800 550" />
+      </section>
+
       <div className="g4">
         <StatCard
           label="Total material"
@@ -122,7 +133,7 @@ export default async function BerandaPage() {
         <StatCard
           label="Pakai cadangan / menipis"
           badge={
-            <span className="b b-wr" style={{ alignSelf: "flex-start" }}>
+            <span className="b b-wr" style={{ alignSelf: "flex-start", height: "auto", minHeight: 24, whiteSpace: "normal" }}>
               <svg className="i" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 4 2.5 20h19z" />
                 <path d="M12 10v4M12 17v.01" />

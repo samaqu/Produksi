@@ -11,11 +11,15 @@ import {
   series,
   seriesAccessories,
 } from "@/db/schema";
+import { denyUnlessInput } from "@/features/auth/session";
 import { cellInputSchema, seriesInputSchema } from "./schema";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
 export async function saveCell(input: unknown): Promise<ActionResult> {
+  const denied = await denyUnlessInput();
+  if (denied) return denied;
+
   const parsed = cellInputSchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -116,6 +120,9 @@ export async function saveCell(input: unknown): Promise<ActionResult> {
 }
 
 export async function addSeries(input: unknown): Promise<ActionResult> {
+  const denied = await denyUnlessInput();
+  if (denied) return denied;
+
   const parsed = seriesInputSchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -255,6 +262,9 @@ export async function toggleSeriesActive(
   seriesId: string,
   active: boolean,
 ): Promise<ActionResult> {
+  const denied = await denyUnlessInput();
+  if (denied) return denied;
+
   try {
     await db.update(series).set({ active }).where(eq(series.id, seriesId));
     revalidatePath("/bahan");

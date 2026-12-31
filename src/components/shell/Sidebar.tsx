@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { Button } from "@/components/ui/controls";
 import { Icon, type IconName } from "@/components/ui/icons";
+import { logout } from "@/features/auth/actions";
 import type { CurrentUser } from "@/features/auth/current-user";
 import styles from "./Sidebar.module.css";
 
@@ -57,8 +59,11 @@ export function Sidebar({ user }: { user: CurrentUser }) {
     >
       <div className={`sb-top ${styles.sideTop}`}>
         <div className={`brand ${styles.brand}`}>
-          <b>SAMAQU</b>
-          <span>Produksi</span>
+          <div className={styles.logo} aria-hidden="true">S</div>
+          <div className={styles.brandText}>
+            <div className={styles.brandName}>SAMAQU</div>
+            <div className={styles.brandSub}>Produksi</div>
+          </div>
         </div>
         <button
           type="button"
@@ -103,6 +108,9 @@ export function Sidebar({ user }: { user: CurrentUser }) {
             {user.roleLabel}
           </div>
         </div>
+        <form action={logout} className={styles.logout}>
+          <Button type="submit" variant="ghost" size="sm">Keluar</Button>
+        </form>
       </div>
     </aside>
   );

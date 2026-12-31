@@ -11,9 +11,8 @@ import {
   materials,
   series,
   seriesAccessories,
-  users,
 } from "@/db/schema";
-import { CURRENT_USER } from "@/features/auth/current-user";
+import { denyUnlessInput, requireUser } from "@/features/auth/session";
 import { computeAssemblyDeltas } from "@/features/stock/assembly";
 import { recordAssembly } from "@/features/stock/ledger";
 import { assemblySchema } from "./schema";
@@ -27,18 +26,12 @@ function revalidateAccessories() {
   revalidatePath("/");
 }
 
-async function currentActorId(): Promise<string | null> {
-  const [actor] = await db
-    .select({ id: users.id })
-    .from(users)
-    .where(eq(users.name, CURRENT_USER.name))
-    .limit(1);
-  return actor?.id ?? null;
-}
-
 export async function recordAssemblyAction(
   input: unknown,
 ): Promise<ActionResult> {
+  const denied = await denyUnlessInput();
+  if (denied) return denied;
+
   const parsed = assemblySchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -102,7 +95,7 @@ export async function recordAssemblyAction(
       };
     }
 
-    const actorId = await currentActorId();
+    const actorId = (await requireUser()).id;
     const occurredAt = (() => {
       const [y, m, d] = data.date.split("-").map(Number);
       const now = new Date();

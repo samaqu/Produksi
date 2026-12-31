@@ -9,9 +9,8 @@ import {
   expenses,
   materials,
   unitConversions,
-  users,
 } from "@/db/schema";
-import { CURRENT_USER } from "@/features/auth/current-user";
+import { denyUnlessInput, requireUser } from "@/features/auth/session";
 import { appendStockMovement } from "@/features/stock/ledger";
 import { convertQuantity } from "@/features/stock/units";
 import { expenseSheetSchema } from "./schema";
@@ -31,15 +30,6 @@ function occurredAtFor(date: string): Date {
   );
 }
 
-async function getActorId(): Promise<string | null> {
-  const [actor] = await db
-    .select({ id: users.id })
-    .from(users)
-    .where(eq(users.name, CURRENT_USER.name))
-    .limit(1);
-  return actor?.id ?? null;
-}
-
 function revalidateFinance() {
   revalidatePath("/pengeluaran");
   revalidatePath("/mutasi");
@@ -50,6 +40,9 @@ function revalidateFinance() {
 }
 
 export async function recordExpense(input: unknown): Promise<ActionResult> {
+  const denied = await denyUnlessInput();
+  if (denied) return denied;
+
   const parsed = expenseSheetSchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -58,7 +51,7 @@ export async function recordExpense(input: unknown): Promise<ActionResult> {
     };
   }
   const data = parsed.data;
-  const actorId = await getActorId();
+  const actorId = (await requireUser()).id;
 
   try {
     const [category] = await db
@@ -222,6 +215,7 @@ export async function expenseSummary(yearMonth: string): Promise<{
   total: number;
   count: number;
 }> {
+  await requireUser();
   const [row] = await db
     .select({
       total: sql<number>`coalesce(sum(${expenses.amount}), 0)`,

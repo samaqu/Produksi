@@ -32,7 +32,7 @@
 
 .sheet {
   border: 1px solid var(--ln);
-  border-radius: 10px;
+  border-radius: var(--r);
   background: #fff;
   overflow: clip;
   box-shadow: var(--sh);
@@ -97,7 +97,7 @@
 }
 
 .gridRow:hover {
-  background: rgba(31, 85, 80, 0.05);
+  background: rgba(22, 100, 176, 0.05);
 }
 
 .gridRow:hover > span:last-child {
@@ -164,7 +164,7 @@
   width: 100%;
   padding: 12px;
   border: 1px solid var(--ln);
-  border-radius: 14px;
+  border-radius: var(--r);
   background: #fff;
   font: inherit;
   color: inherit;
@@ -175,7 +175,7 @@
 }
 
 .colorCard:hover {
-  border-color: #bfd3cf;
+  border-color: #bdd3ea;
   box-shadow: var(--sh2);
 }
 

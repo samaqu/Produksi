@@ -4,14 +4,14 @@
 
 .emptyWrap {
   border: 1px solid var(--ln);
-  border-radius: 10px;
+  border-radius: var(--r);
   background: #fff;
   box-shadow: var(--sh);
 }
 
 .desktop {
   border: 1px solid var(--ln);
-  border-radius: 10px;
+  border-radius: var(--r);
   background: #fff;
   overflow: clip;
   box-shadow: var(--sh);
@@ -47,7 +47,7 @@
 }
 
 .clickable:hover {
-  background: rgba(31, 85, 80, 0.05);
+  background: rgba(22, 100, 176, 0.05);
 }
 
 .clickable:hover .chevron {
@@ -103,7 +103,7 @@
   padding: 14px 16px;
   background: #fff;
   border: 1px solid var(--ln);
-  border-radius: 12px;
+  border-radius: var(--r);
   color: inherit;
   text-decoration: none;
   box-shadow: var(--sh);

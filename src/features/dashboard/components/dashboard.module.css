@@ -1,3 +1,39 @@
+.hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 250px;
+  padding: 32px 40px;
+  border-radius: 28px;
+  color: #ffffff;
+  background: var(--ac);
+}
+
+.hello {
+  position: relative;
+  z-index: 1;
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.motto {
+  position: relative;
+  z-index: 1;
+  margin-top: 8px !important;
+  font-size: 16px;
+}
+
+.scene {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+}
+
 .twoCol {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
@@ -56,6 +92,26 @@
 }
 
 @media (max-width: 799px) {
+  .hero {
+    justify-content: flex-start;
+    min-height: 230px;
+    padding: 20px;
+    border-radius: 24px;
+  }
+
+  .hello {
+    font-size: 24px;
+  }
+
+  .motto {
+    margin-top: 4px !important;
+    font-size: 14px;
+  }
+
+  .scene {
+    height: 72%;
+  }
+
   .twoCol {
     grid-template-columns: minmax(0, 1fr);
   }

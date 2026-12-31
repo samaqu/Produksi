@@ -1,4 +1,6 @@
-export type Role = "admin" | "owner" | "viewer";
+import type { UserRole } from "@/db/schema";
+
+export type Role = UserRole;
 
 export type CurrentUser = {
   id: string;
@@ -8,12 +10,10 @@ export type CurrentUser = {
   roleLabel: string;
 };
 
-export const CURRENT_USER: CurrentUser = {
-  id: "lea",
-  name: "Lea",
-  initials: "LE",
-  role: "admin",
-  roleLabel: "Admin · bisa input",
+export const ROLE_LABEL: Record<Role, string> = {
+  admin: "Admin · bisa input",
+  owner: "Owner · bisa input",
+  viewer: "Lihat saja",
 };
 
 export function canInput(role: Role): boolean {

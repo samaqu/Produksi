@@ -1,13 +1,15 @@
 import { Sidebar } from "./Sidebar";
 import { MobileTabBar } from "./MobileTabBar";
-import { CURRENT_USER } from "@/features/auth/current-user";
+import { requireUser } from "@/features/auth/session";
 import styles from "./AppShell.module.css";
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export async function AppShell({ children }: { children: React.ReactNode }) {
+  const user = await requireUser();
+
   return (
     <>
       <div className="app">
-        <Sidebar user={CURRENT_USER} />
+        <Sidebar user={user} />
         <main className={`main ${styles.main}`}>
           <div className={styles.page}>{children}</div>
         </main>

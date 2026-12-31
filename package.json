@@ -11,7 +11,8 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/migrate.mjs",
-    "db:seed": "tsx src/db/seed.ts"
+    "db:seed": "tsx src/db/seed.ts",
+    "user:login": "tsx --env-file=.env.local scripts/set-login.ts"
   },
   "dependencies": {
     "drizzle-orm": "0.45.4",

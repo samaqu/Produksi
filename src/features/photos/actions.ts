@@ -1,6 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { denyUnlessInput } from "@/features/auth/session";
 import {
   ALLOWED_PHOTO_TYPES,
   MAX_PHOTO_BYTES,
@@ -23,6 +24,9 @@ function todayFolder(): string {
 export async function uploadPhoto(
   formData: FormData,
 ): Promise<PhotoActionResult> {
+  const denied = await denyUnlessInput();
+  if (denied) return denied;
+
   const file = formData.get("file");
   const prefix = formData.get("prefix");
 
@@ -66,6 +70,8 @@ export async function uploadPhoto(
 }
 
 export async function removePhoto(path: string): Promise<{ ok: true }> {
+  const denied = await denyUnlessInput();
+  if (denied) throw new Error(denied.error);
   await deletePhoto(path);
   return { ok: true };
 }

@@ -7,7 +7,7 @@
 
 .fbox {
   border: 1px solid var(--ln);
-  border-radius: 12px;
+  border-radius: var(--r);
   padding: 14px;
   background: #fff;
 }
@@ -25,7 +25,7 @@
 
 .kb {
   border: 1px solid var(--ln);
-  border-radius: 12px;
+  border-radius: var(--r);
   overflow: clip;
   background: #fff;
 }

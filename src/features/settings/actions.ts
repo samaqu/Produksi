@@ -13,6 +13,7 @@ import {
   pairingSlots,
   unitConversions,
 } from "@/db/schema";
+import { denyUnlessSettings } from "@/features/auth/session";
 import {
   conversionInputSchema,
   expenseCategoryInputSchema,
@@ -32,6 +33,9 @@ function revalidateSettings() {
 }
 
 export async function saveSlot(input: unknown): Promise<ActionResult> {
+  const denied = await denyUnlessSettings();
+  if (denied) return denied;
+
   const parsed = slotInputSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Isian belum lengkap" };
@@ -85,6 +89,9 @@ export async function saveSlot(input: unknown): Promise<ActionResult> {
 }
 
 export async function deleteSlot(id: string): Promise<ActionResult> {
+  const denied = await denyUnlessSettings();
+  if (denied) return denied;
+
   try {
     const [usage] = await db
       .select({ total: count() })
@@ -106,6 +113,9 @@ export async function deleteSlot(id: string): Promise<ActionResult> {
 }
 
 export async function saveMaterialType(input: unknown): Promise<ActionResult> {
+  const denied = await denyUnlessSettings();
+  if (denied) return denied;
+
   const parsed = materialTypeInputSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Isian belum lengkap" };
@@ -163,6 +173,9 @@ export async function saveMaterialType(input: unknown): Promise<ActionResult> {
 }
 
 export async function deleteMaterialType(id: string): Promise<ActionResult> {
+  const denied = await denyUnlessSettings();
+  if (denied) return denied;
+
   try {
     const [materialCount] = await db
       .select({ total: count() })
@@ -196,6 +209,9 @@ export async function deleteMaterialType(id: string): Promise<ActionResult> {
 }
 
 export async function saveConversion(input: unknown): Promise<ActionResult> {
+  const denied = await denyUnlessSettings();
+  if (denied) return denied;
+
   const parsed = conversionInputSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Isian belum lengkap" };
@@ -229,6 +245,9 @@ export async function saveConversion(input: unknown): Promise<ActionResult> {
 }
 
 export async function deleteConversion(id: string): Promise<ActionResult> {
+  const denied = await denyUnlessSettings();
+  if (denied) return denied;
+
   try {
     await db.delete(unitConversions).where(eq(unitConversions.id, id));
     revalidateSettings();
@@ -239,6 +258,9 @@ export async function deleteConversion(id: string): Promise<ActionResult> {
 }
 
 export async function saveExpenseCategory(input: unknown): Promise<ActionResult> {
+  const denied = await denyUnlessSettings();
+  if (denied) return denied;
+
   const parsed = expenseCategoryInputSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Isian belum lengkap" };
@@ -273,6 +295,9 @@ export async function saveExpenseCategory(input: unknown): Promise<ActionResult>
 }
 
 export async function deleteExpenseCategory(id: string): Promise<ActionResult> {
+  const denied = await denyUnlessSettings();
+  if (denied) return denied;
+
   try {
     const [usage] = await db
       .select({ total: count() })

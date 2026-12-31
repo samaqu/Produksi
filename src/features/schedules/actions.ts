@@ -18,9 +18,8 @@ import {
   productionPlanLines,
   productionPlans,
   unitConversions,
-  users,
 } from "@/db/schema";
-import { CURRENT_USER } from "@/features/auth/current-user";
+import { denyUnlessInput, requireUser } from "@/features/auth/session";
 import {
   appendFinishedGoodsMovement,
   recordProductionOut,
@@ -47,15 +46,6 @@ function revalidateSchedules() {
   revalidatePath("/material");
   revalidatePath("/warna");
   revalidatePath("/");
-}
-
-async function currentActorId(): Promise<string | null> {
-  const [actor] = await db
-    .select({ id: users.id })
-    .from(users)
-    .where(eq(users.name, CURRENT_USER.name))
-    .limit(1);
-  return actor?.id ?? null;
 }
 
 async function computePlanRequirements(
@@ -191,6 +181,9 @@ async function computePlanRequirements(
 }
 
 export async function advancePlan(input: unknown): Promise<ActionResult> {
+  const denied = await denyUnlessInput();
+  if (denied) return denied;
+
   const { planId, to } = input as { planId: string; to: string };
   if (!["reserved", "running", "done", "cancelled"].includes(to)) {
     return { ok: false, error: "Status tujuan tidak valid." };
@@ -212,7 +205,7 @@ export async function advancePlan(input: unknown): Promise<ActionResult> {
         throw new Error(`Status ${plan.status} tidak bisa diubah ke ${to}.`);
       }
 
-      const actorId = await currentActorId();
+      const actorId = (await requireUser()).id;
       const now = new Date();
 
       if (to === "reserved") {
@@ -365,6 +358,9 @@ export async function advancePlan(input: unknown): Promise<ActionResult> {
 }
 
 export async function saveLineCheckbox(input: unknown): Promise<ActionResult> {
+  const denied = await denyUnlessInput();
+  if (denied) return denied;
+
   const parsed = lineCheckboxSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Isian tidak valid" };
@@ -391,6 +387,9 @@ export async function saveLineCheckbox(input: unknown): Promise<ActionResult> {
 }
 
 export async function saveTailor(input: unknown): Promise<ActionResult> {
+  const denied = await denyUnlessInput();
+  if (denied) return denied;
+
   const parsed = setTailorSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Isian tidak valid." };
   const data = parsed.data;
@@ -407,6 +406,9 @@ export async function saveTailor(input: unknown): Promise<ActionResult> {
 }
 
 export async function receivePlanResult(input: unknown): Promise<ActionResult> {
+  const denied = await denyUnlessInput();
+  if (denied) return denied;
+
   const parsed = receiveResultSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Isian tidak valid" };
@@ -452,7 +454,7 @@ export async function receivePlanResult(input: unknown): Promise<ActionResult> {
       });
       if (!validation.ok) throw new Error(validation.error);
 
-      const actorId = await currentActorId();
+      const actorId = (await requireUser()).id;
       const now = new Date();
 
       if (validation.deltaPass > 0) {

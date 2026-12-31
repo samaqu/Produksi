@@ -10,7 +10,8 @@
 
 .side[data-collapsed="true"] .brand,
 .side[data-collapsed="true"] .label,
-.side[data-collapsed="true"] .whoText {
+.side[data-collapsed="true"] .whoText,
+.side[data-collapsed="true"] .logout {
   display: none;
 }
 
@@ -22,7 +23,7 @@
   font-size: 0;
   padding: 0;
   height: 1px;
-  background: var(--ln);
+  background: rgba(255, 255, 255, 0.25);
   margin: 10px 6px;
 }
 
@@ -45,7 +46,32 @@
 }
 
 .brand {
-  padding-left: 12px;
+  align-items: center;
+  gap: 12px;
+  padding-left: 8px;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--rd);
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.brandName {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.brandSub {
+  color: #d6e5f4;
+  font-size: 13px;
 }
 
 .groupBlock {
@@ -58,6 +84,19 @@
   display: block;
 }
 
+.logout {
+  margin-left: auto;
+}
+
+.logout button {
+  padding: 0 10px;
+  color: #ffffff;
+}
+
+.logout button:hover {
+  background: var(--ac2);
+}
+
 .whoName {
   font-weight: 600;
   font-size: 13px;
@@ -68,15 +107,15 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--ink3);
+  color: #ffffff;
   appearance: none;
   -webkit-appearance: none;
   -webkit-tap-highlight-color: transparent;
 }
 
 .collapseButton:hover {
-  background: var(--sf3);
-  color: var(--ink);
+  background: var(--ac2);
+  color: #ffffff;
 }
 
 .collapseButton:focus {
@@ -84,7 +123,7 @@
 }
 
 .collapseButton:focus-visible {
-  outline: 2px solid var(--ac);
+  outline: 2px solid #ffffff;
   outline-offset: 2px;
 }
 

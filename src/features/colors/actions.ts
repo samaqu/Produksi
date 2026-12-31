@@ -8,6 +8,7 @@ import {
   colorProducts,
   colors,
 } from "@/db/schema";
+import { denyUnlessInput } from "@/features/auth/session";
 import { colorInputSchema } from "./schema";
 
 export type ActionResult =
@@ -15,6 +16,9 @@ export type ActionResult =
   | { ok: false; error: string };
 
 export async function saveColor(input: unknown): Promise<ActionResult> {
+  const denied = await denyUnlessInput();
+  if (denied) return denied;
+
   const parsed = colorInputSchema.safeParse(input);
   if (!parsed.success) {
     return {

@@ -1,0 +1,14 @@
+/* Perahu bergoyang sebentar saat halaman dibuka, lalu diam. */
+.boat {
+  transform-origin: 0 20px;
+  animation: sway 2.4s ease-in-out 2;
+}
+
+@keyframes sway {
+  25% {
+    transform: rotate(-3deg);
+  }
+  75% {
+    transform: rotate(3deg);
+  }
+}

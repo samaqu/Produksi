@@ -7,9 +7,8 @@ import {
   materialStockView,
   materials,
   unitConversions,
-  users,
 } from "@/db/schema";
-import { CURRENT_USER } from "@/features/auth/current-user";
+import { denyUnlessInput, requireUser } from "@/features/auth/session";
 import { appendStockMovement } from "@/features/stock/ledger";
 import { opnameNote } from "@/features/stock/opname";
 import { convertQuantity } from "@/features/stock/units";
@@ -35,15 +34,6 @@ function occurredAtFor(date: string): Date {
   );
 }
 
-async function getActorId(): Promise<string | null> {
-  const [actor] = await db
-    .select({ id: users.id })
-    .from(users)
-    .where(eq(users.name, CURRENT_USER.name))
-    .limit(1);
-  return actor?.id ?? null;
-}
-
 function revalidateStock() {
   revalidatePath("/mutasi");
   revalidatePath("/material");
@@ -53,6 +43,9 @@ function revalidateStock() {
 }
 
 export async function recordManualOut(input: unknown): Promise<ActionResult> {
+  const denied = await denyUnlessInput();
+  if (denied) return denied;
+
   const parsed = manualOutSchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -61,7 +54,7 @@ export async function recordManualOut(input: unknown): Promise<ActionResult> {
     };
   }
   const data = parsed.data;
-  const actorId = await getActorId();
+  const actorId = (await requireUser()).id;
 
   try {
     await db.transaction(async (tx) => {
@@ -104,6 +97,9 @@ export async function recordManualOut(input: unknown): Promise<ActionResult> {
 }
 
 export async function recordManualIn(input: unknown): Promise<ActionResult> {
+  const denied = await denyUnlessInput();
+  if (denied) return denied;
+
   const parsed = manualInSchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -112,7 +108,7 @@ export async function recordManualIn(input: unknown): Promise<ActionResult> {
     };
   }
   const data = parsed.data;
-  const actorId = await getActorId();
+  const actorId = (await requireUser()).id;
 
   try {
     const [material] = await db
@@ -170,6 +166,9 @@ export async function recordManualIn(input: unknown): Promise<ActionResult> {
 }
 
 export async function recordOpname(input: unknown): Promise<ActionResult> {
+  const denied = await denyUnlessInput();
+  if (denied) return denied;
+
   const parsed = opnameSchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -178,7 +177,7 @@ export async function recordOpname(input: unknown): Promise<ActionResult> {
     };
   }
   const data = parsed.data;
-  const actorId = await getActorId();
+  const actorId = (await requireUser()).id;
 
   try {
     const [material] = await db

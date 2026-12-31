@@ -5,6 +5,7 @@ import {
   getExpensePage,
   listExpenseMonths,
 } from "@/features/expenses/queries";
+import { requireUser } from "@/features/auth/session";
 
 export const metadata: Metadata = { title: "Pengeluaran" };
 export const dynamic = "force-dynamic";
@@ -14,6 +15,7 @@ export default async function PengeluaranRoute({
 }: {
   searchParams: Promise<{ bulan?: string; kategori?: string }>;
 }) {
+  await requireUser();
   const params = await searchParams;
   const lookup = await getExpenseLookup();
   const months = await listExpenseMonths();

@@ -49,6 +49,18 @@ tidak ada di trust store runtime Next, jadi `sslmode` dihapus dari URL dan
 verifikasi sertifikat dimatikan di `src/db/client.ts`. Untuk produksi, ganti
 dengan CA pinning.
 
+## Login
+
+Semua halaman dan server action wajib login (`src/features/auth/session.ts`).
+Halaman baru: panggil `requireUser()`. Action baru: panggil `denyUnlessInput()`
+atau `denyUnlessSettings()` di baris pertama.
+
+Buat akun atau reset password (password acak ditulis ke file):
+
+```bash
+npm run user:login -- <nama> <email> <admin|owner|viewer> <file-output>
+```
+
 ## Perbandingan mockup
 
 `scripts/render-mockup.mjs` merender file `.dc.html` (mengisi template dan

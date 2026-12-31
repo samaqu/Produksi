@@ -241,7 +241,7 @@ export function BomPage({ data }: { data: BomData }) {
                       width: 20,
                       height: 20,
                       margin: 0,
-                      accentColor: "#1f5550",
+                      accentColor: "#1664b0",
                     }}
                   />
                 </div>
@@ -255,7 +255,7 @@ export function BomPage({ data }: { data: BomData }) {
         <div className={styles.sectionHead}>
           <h2 className="h2">Isi bahan {product?.name ?? ""} per series</h2>
           <p className="sub">
-            Klik sel untuk mengubah. Sel hijau berarti berbeda dari series
+            Klik sel untuk mengubah. Sel biru berarti berbeda dari series
             pertama.
           </p>
         </div>

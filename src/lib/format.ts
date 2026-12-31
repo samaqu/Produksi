@@ -32,3 +32,14 @@ export function formatDateId(value: string | Date): string {
     year: "numeric",
   }).format(date);
 }
+
+/** Sapaan menurut jam WIB, bukan jam server. */
+export function greeting(): string {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Asia/Jakarta" }).format(new Date()),
+  );
+  if (hour >= 4 && hour < 11) return "Selamat Pagi";
+  if (hour >= 11 && hour < 15) return "Selamat Siang";
+  if (hour >= 15 && hour < 18) return "Selamat Sore";
+  return "Selamat Malam";
+}

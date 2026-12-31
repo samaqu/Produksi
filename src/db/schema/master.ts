@@ -28,6 +28,11 @@ export const users = pgTable(
     name: text("name").notNull(),
     initials: text("initials").notNull(),
     role: text("role").$type<UserRole>().notNull(),
+    // Kosong = belum bisa login. Email disimpan huruf kecil.
+    email: text("email").unique(),
+    passwordHash: text("password_hash"),
+    failedLogins: integer("failed_logins").notNull().default(0),
+    lockedUntil: timestamp("locked_until", { withTimezone: true }),
     active: boolean("active").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -35,6 +40,14 @@ export const users = pgTable(
   },
   (table) => [check("users_role_check", sql`${table.role} in ('admin','owner','viewer')`)],
 );
+
+export const sessions = pgTable("sessions", {
+  tokenHash: text("token_hash").primaryKey(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
 
 export const products = pgTable("products", {
   id: uuid("id").primaryKey().defaultRandom(),
