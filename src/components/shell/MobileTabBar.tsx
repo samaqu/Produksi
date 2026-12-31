@@ -13,7 +13,7 @@ const tabs: Tab[] = [
     href: "/stok",
     label: "Stok",
     icon: "grid",
-    match: ["/stok", "/stok-size", "/warna", "/material", "/mutasi"],
+    match: ["/stok", "/stok-size", "/kain", "/warna", "/material", "/mutasi"],
   },
   {
     href: "/jadwal",

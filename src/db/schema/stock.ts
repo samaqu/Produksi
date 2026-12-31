@@ -101,6 +101,25 @@ export const finishedGoodsMovements = pgTable(
   ],
 );
 
+/** Buku stok kain: sisa yard dan roll per warna = jumlah seluruh barisnya. */
+export const fabricMovements = pgTable(
+  "fabric_movements",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    colorId: uuid("color_id")
+      .notNull()
+      .references(() => colors.id, { onDelete: "restrict" }),
+    yards: numeric("yards", { precision: 10, scale: 2, mode: "number" }).notNull(),
+    rolls: integer("rolls").notNull().default(0),
+    kind: text("kind").$type<"opening" | "in" | "out">().notNull(),
+    note: text("note"),
+    occurredAt: date("occurred_at", { mode: "string" }).notNull(),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "restrict" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [check("fabric_movements_kind_check", sql`${table.kind} in ('opening','in','out')`)],
+);
+
 export const accessoryAssemblies = pgTable("accessory_assemblies", {
   id: uuid("id").primaryKey().defaultRandom(),
   assembledAt: date("assembled_at", { mode: "string" }).notNull(),

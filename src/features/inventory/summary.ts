@@ -7,6 +7,8 @@ export type InventoryRow = {
   colorCode: string;
   hex: string;
   fabricCode: string;
+  /** Sisa kain warna ini; sama di semua series, jadi jangan dijumlahkan per baris. */
+  fabricYards: number;
   /** Series induk beserta turunannya, karena stoknya berbagi. */
   seriesGroup: string;
   rack: SizeQty;

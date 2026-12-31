@@ -32,6 +32,7 @@ const groups: NavGroup[] = [
   {
     label: "Kain dan komponen",
     items: [
+      { href: "/kain", label: "Stok Kain", icon: "tag" },
       { href: "/warna", label: "Katalog Warna", icon: "grid" },
       { href: "/material", label: "Stok Material", icon: "box" },
       { href: "/mutasi", label: "Mutasi Stok", icon: "swap" },

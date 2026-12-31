@@ -8,6 +8,7 @@ const info = {
   colorCode: "14",
   hex: "#000000",
   fabricCode: "B-01",
+  fabricYards: 100,
   seriesGroup: "Jiharkah/Imron/Bayati",
 };
 

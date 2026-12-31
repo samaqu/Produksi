@@ -13,6 +13,7 @@ import {
   series,
   sizes,
 } from "@/db/schema";
+import { getFabricStock } from "@/features/fabric/queries";
 import { groupInventory, wipQty, type InventoryEntry, type InventoryRow } from "./summary";
 
 export type InventoryData = { sizes: string[]; products: string[]; rows: InventoryRow[] };
@@ -31,7 +32,7 @@ export async function getInventory(): Promise<InventoryData> {
     .groupBy(planResults.planLineId)
     .as("results");
 
-  const [rackRows, lineRows, colorRows, seriesRows, sizeRows] = await Promise.all([
+  const [rackRows, lineRows, colorRows, seriesRows, sizeRows, fabricRows] = await Promise.all([
     db
       .select({
         seriesId: finishedGoodsStockView.seriesId,
@@ -77,8 +78,10 @@ export async function getInventory(): Promise<InventoryData> {
       .innerJoin(products, eq(products.id, series.productId))
       .orderBy(products.sortOrder, series.sortOrder),
     db.select({ label: sizes.label }).from(sizes).orderBy(sizes.sortOrder),
+    getFabricStock(),
   ]);
 
+  const yardsByColor = new Map(fabricRows.map((row) => [row.colorId, row.yards]));
   const colorById = new Map(colorRows.map((color) => [color.id, color]));
   const seriesById = new Map(seriesRows.map((item) => [item.id, item]));
 
@@ -95,6 +98,7 @@ export async function getInventory(): Promise<InventoryData> {
       colorCode: color.code,
       hex: color.hex,
       fabricCode: color.fabric,
+      fabricYards: yardsByColor.get(color.id) ?? 0,
       seriesGroup: [parent, ...seriesRows.filter((item) => item.parentId === parent.id)]
         .map((item) => item.name)
         .join(" / "),

@@ -73,7 +73,7 @@ export function InventoryDashboard({ data }: { data: InventoryData }) {
                       <span className={styles.dot} style={{ background: row.hex }} />
                       <span>
                         {row.colorName}
-                        <small>{row.fabricCode}</small>
+                        <small>{row.fabricCode}, kain {formatQty(row.fabricYards)} yard</small>
                       </span>
                     </span>
                   </th>

@@ -354,10 +354,6 @@ export function SchedulePage({ data }: { data: ScheduleData }) {
         />
       ) : null}
 
-      <p className="sub">
-        PO contoh diambil dari sheet produksi. Penjahit, PO, dan ukuran bisa
-        ditambah lewat Buat jadwal.
-      </p>
     </>
   );
 }
