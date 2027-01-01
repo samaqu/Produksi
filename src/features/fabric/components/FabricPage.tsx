@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button, SearchInput } from "@/components/ui/controls";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Icon, type IconName } from "@/components/ui/icons";
-import { EmptyState, StatCard } from "@/components/ui/primitives";
+import { EmptyState } from "@/components/ui/primitives";
 import { Tabs } from "@/components/ui/Tabs";
 import styles from "@/features/inventory/components/sheet.module.css";
 import plan from "@/features/sheets/components/plan.module.css";
@@ -35,12 +35,15 @@ function Num({ value, text, className = "" }: { value: number; text: string; cla
   );
 }
 
-function CardLabel({ icon, text }: { icon: IconName; text: string }) {
+function Fact({ icon, label, value, unit }: { icon: IconName; label: string; value: string; unit: string }) {
   return (
-    <span className={own.label}>
+    <div className={`card ${own.fact}`}>
       <span className={`ico ${own.icon}`}><Icon name={icon} /></span>
-      {text}
-    </span>
+      <div>
+        <span className="lbl">{label}</span>
+        <b>{value} <small>{unit}</small></b>
+      </div>
+    </div>
   );
 }
 
@@ -175,21 +178,10 @@ export function FabricPage({ data, canEdit }: { data: FabricData; canEdit: boole
         }
       />
       <div className="g4">
-        <StatCard label={<CardLabel icon="scale" text="Sisa kain" />} value={yard.format(yards)} sub={`yard, dari ${formatQty(data.stock.filter((item) => item.yards > 0).length)} warna`} />
-        <StatCard label={<CardLabel icon="tag" text="Perkiraan jadi" />} value={formatQty(sum(data.stock, (item) => estimateShirts(item.yards)))} sub="baju" />
-        <StatCard label={<CardLabel icon="package" text="Roll" />} value={formatQty(sum(data.stock, (item) => item.rolls))} sub="roll tercatat" />
-        <StatCard
-          label={<CardLabel icon="calendar" text="Akan dipakai jadwal" />}
-          value={yard.format(planned)}
-          sub={
-            <>
-              yard, sisa {yard.format(yards - planned)} setelahnya
-              <span className={`bar ${own.plannedBar}`} aria-hidden="true">
-                <i className={own.used} style={{ width: `${yards > 0 ? Math.min(100, (planned / yards) * 100) : 0}%` }} />
-              </span>
-            </>
-          }
-        />
+        <Fact icon="scale" label="Sisa kain" value={yard.format(yards)} unit="yard" />
+        <Fact icon="tag" label="Perkiraan jadi" value={formatQty(sum(data.stock, (item) => estimateShirts(item.yards)))} unit="baju" />
+        <Fact icon="package" label="Roll" value={formatQty(sum(data.stock, (item) => item.rolls))} unit="roll" />
+        <Fact icon="calendar" label="Dipakai jadwal" value={yard.format(planned)} unit="yard" />
       </div>
       <Tabs
         ariaLabel="Jenis kain"
