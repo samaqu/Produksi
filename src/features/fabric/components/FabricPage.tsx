@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Button, SearchInput } from "@/components/ui/controls";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { EmptyState } from "@/components/ui/primitives";
+import { Icon, type IconName } from "@/components/ui/icons";
+import { EmptyState, StatCard } from "@/components/ui/primitives";
 import { Tabs } from "@/components/ui/Tabs";
 import styles from "@/features/inventory/components/sheet.module.css";
 import plan from "@/features/sheets/components/plan.module.css";
@@ -31,6 +32,15 @@ function Num({ value, text, className = "" }: { value: number; text: string; cla
     <td className={`${styles.num} ${own.right} ${value < 0 ? own.minus : ""} ${className}`}>
       {value ? text : <span className={styles.zero} aria-label="0">·</span>}
     </td>
+  );
+}
+
+function CardLabel({ icon, text }: { icon: IconName; text: string }) {
+  return (
+    <span className={own.label}>
+      <span className={`ico ${own.icon}`}><Icon name={icon} /></span>
+      {text}
+    </span>
   );
 }
 
@@ -164,16 +174,22 @@ export function FabricPage({ data, canEdit }: { data: FabricData; canEdit: boole
           </>
         }
       />
-      <div className={plan.facts}>
-        <div className={plan.fact}><span className="sub">Sisa kain</span><b>{yard.format(yards)} yard</b></div>
-        <div className={plan.fact}><span className="sub">Perkiraan jadi</span><b>{formatQty(sum(data.stock, (item) => estimateShirts(item.yards)))} baju</b></div>
-        <div className={plan.fact}><span className="sub">Roll</span><b>{formatQty(sum(data.stock, (item) => item.rolls))}</b></div>
-        <div className={plan.progress}>
-          <span className="sub">Akan dipakai jadwal {yard.format(planned)} dari {yard.format(yards)} yard</span>
-          <div className="bar" role="progressbar" aria-label="Akan dipakai jadwal" aria-valuemin={0} aria-valuemax={Math.round(yards)} aria-valuenow={Math.round(planned)}>
-            <i className={own.used} style={{ width: `${yards > 0 ? Math.min(100, (planned / yards) * 100) : 0}%` }} />
-          </div>
-        </div>
+      <div className="g4">
+        <StatCard label={<CardLabel icon="scale" text="Sisa kain" />} value={yard.format(yards)} sub={`yard, dari ${formatQty(data.stock.filter((item) => item.yards > 0).length)} warna`} />
+        <StatCard label={<CardLabel icon="tag" text="Perkiraan jadi" />} value={formatQty(sum(data.stock, (item) => estimateShirts(item.yards)))} sub="baju" />
+        <StatCard label={<CardLabel icon="package" text="Roll" />} value={formatQty(sum(data.stock, (item) => item.rolls))} sub="roll tercatat" />
+        <StatCard
+          label={<CardLabel icon="calendar" text="Akan dipakai jadwal" />}
+          value={yard.format(planned)}
+          sub={
+            <>
+              yard, sisa {yard.format(yards - planned)} setelahnya
+              <span className={`bar ${own.plannedBar}`} aria-hidden="true">
+                <i className={own.used} style={{ width: `${yards > 0 ? Math.min(100, (planned / yards) * 100) : 0}%` }} />
+              </span>
+            </>
+          }
+        />
       </div>
       <Tabs
         ariaLabel="Jenis kain"

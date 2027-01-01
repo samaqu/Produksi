@@ -44,8 +44,23 @@
   background: #d39a1a;
 }
 
-.used.used {
+.used {
   background: var(--ac);
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon.icon {
+  color: var(--ac2);
+  background: var(--acs);
+}
+
+.plannedBar {
+  margin-top: 8px;
 }
 
 .grid .minus {
